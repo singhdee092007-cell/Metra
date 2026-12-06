@@ -1,0 +1,311 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Metra | Student Academic ERP</title>
+<style>
+:root {
+  --bg:#f5f6fb; --card:#fff; --text:#20243a;
+  --muted:#777e94; --primary:#6558e8; --line:#e8e9f1;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:10px;padding:11px 16px;background:var(--primary);color:white;font-weight:600}
+button.secondary{background:#eeecff;color:var(--primary)}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:white;margin:6px 0 13px}
+h1,h2,h3,p{margin-top:0}
+small,.muted{color:var(--muted)}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{background:white;padding:35px;border-radius:20px;width:min(420px,100%);box-shadow:0 10px 40px #25204a12}
+.logo{font-size:30px;font-weight:800;color:var(--primary);letter-spacing:-1px}
+#app{display:none;min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:235px;background:#fff;padding:27px 18px;border-right:1px solid var(--line)}
+.sidebar .logo{padding:0 12px 30px}
+.nav{display:flex;align-items:center;gap:12px;padding:13px 14px;margin:5px 0;border-radius:10px;color:#687087;cursor:pointer}
+.nav.active,.nav:hover{background:#efedff;color:var(--primary);font-weight:bold}
+.main{margin-left:235px;padding:30px;max-width:1500px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.card{background:var(--card);padding:21px;border:1px solid var(--line);border-radius:15px;margin-bottom:17px}
+.stat{font-size:28px;font-weight:800;margin:10px 0}
+.stat-label{color:var(--muted);font-size:14px}
+.content-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
+.progress{height:9px;background:#ececf5;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress span{display:block;height:100%;background:var(--primary);border-radius:20px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.tag{font-size:12px;padding:5px 9px;border-radius:20px;background:#efedff;color:var(--primary)}
+.tag.green{background:#e4f7ed;color:#16834b}
+.tag.orange{background:#fff1dc;color:#a76500}
+.page{display:none}.page.active{display:block}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.notice{background:#f0efff;padding:13px;border-radius:10px;color:#5146bd;font-size:13px}
+textarea{min-height:90px;resize:vertical}
+@media(max-width:850px){
+ .sidebar{position:static;width:100%;height:auto;padding:12px;display:flex;align-items:center;overflow-x:auto}
+ .sidebar .logo{padding:8px;margin-right:10px}
+ .nav{white-space:nowrap;margin:0;padding:10px}
+ .main{margin:0;padding:18px}
+ .grid{grid-template-columns:repeat(2,1fr)}
+ .content-grid{grid-template-columns:1fr}
+}
+@media(max-width:450px){
+ .grid{grid-template-columns:1fr 1fr;gap:9px}
+ .card{padding:15px}
+ .stat{font-size:23px}
+ .top{align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<section id="login">
+ <div class="login-card">
+  <div class="logo">metra.</div>
+  <p class="muted">Your academics. Your control.</p>
+  <h2>Welcome to Metra</h2>
+  <p class="muted">Your personal academic management space.</p>
+  <label>Username</label>
+  <input id="username" placeholder="Enter your username">
+  <label>Password</label>
+  <input id="password" type="password" placeholder="Enter any demo password">
+  <button style="width:100%" onclick="login()">Explore Metra demo →</button>
+  <p class="muted" style="font-size:12px;margin-top:15px">Demo access only. Real account registration will be added with a secure backend.</p>
+ </div>
+</section>
+
+<div id="app">
+ <aside class="sidebar">
+  <div class="logo">metra.</div>
+  <div class="nav active" onclick="showPage('dashboard',this)">⌂ Dashboard</div>
+  <div class="nav" onclick="showPage('attendance',this)">◷ Attendance</div>
+  <div class="nav" onclick="showPage('assignments',this)">▤ Assignments</div>
+  <div class="nav" onclick="showPage('marks',this)">★ Marks</div>
+  <div class="nav" onclick="showPage('share',this)">⇧ Metra Share</div>
+  <div class="nav" onclick="showPage('ai',this)">✧ Metra AI</div>
+  <div class="nav" onclick="showPage('profile',this)">⚙ Academic Profile</div>
+  <div class="nav" onclick="logout()">↪ Log out</div>
+ </aside>
+
+ <main class="main">
+  <div class="top">
+   <div><small id="greeting">YOUR ACADEMIC SPACE</small><h2 id="welcome">Dashboard</h2></div>
+   <span class="tag">Student workspace</span>
+  </div>
+
+  <section class="page active" id="dashboard">
+   <div class="grid">
+    <div class="card"><div class="stat-label">Overall attendance</div><div class="stat" id="dashAttendance">80%</div><div class="stat-label">Across your subjects</div></div>
+    <div class="card"><div class="stat-label">Assignments</div><div class="stat" id="dashAssignments">0</div><div class="stat-label">Total added</div></div>
+    <div class="card"><div class="stat-label">Completed tasks</div><div class="stat" id="dashCompleted">0</div><div class="stat-label">Assignments submitted</div></div>
+    <div class="card"><div class="stat-label">Subjects</div><div class="stat" id="dashSubjects">5</div><div class="stat-label">Current semester</div></div>
+   </div>
+   <div class="content-grid">
+    <div class="card">
+     <h3>Attendance overview</h3>
+     <p class="muted">Your current attendance progress</p>
+     <div class="progress"><span id="dashProgress" style="width:80%"></span></div>
+     <strong id="dashProgressText">80% attendance</strong>
+     <div class="notice" style="margin-top:18px">Keep tracking your classes regularly to stay on top of your attendance.</div>
+    </div>
+    <div class="card">
+     <h3>Quick actions</h3>
+     <div class="row"><span>Track attendance</span><button class="secondary" onclick="showPage('attendance')">Open</button></div>
+     <div class="row"><span>Manage assignments</span><button class="secondary" onclick="showPage('assignments')">Open</button></div>
+     <div class="row"><span>Ask Metra AI</span><button class="secondary" onclick="showPage('ai')">Open</button></div>
+    </div>
+   </div>
+  </section>
+
+  <section class="page" id="attendance">
+   <div class="card">
+    <h3>Attendance manager</h3>
+    <p class="muted">Add your attended and missed classes.</p>
+    <label>Subject</label><input id="attSubject" placeholder="e.g. Applied Chemistry">
+    <div class="actions">
+     <button onclick="recordClass(true)">✓ Attended</button>
+     <button class="secondary" onclick="recordClass(false)">✕ Missed</button>
+    </div>
+   </div>
+   <div class="card">
+    <h3>Attendance summary</h3>
+    <div class="stat" id="attendancePercent">80%</div>
+    <div class="progress"><span id="attendanceProgress" style="width:80%"></span></div>
+    <p id="attendanceDetails" class="muted">4 attended out of 5 classes (demo starting values)</p>
+    <p class="notice">Tip: Attendance percentage = (Classes attended ÷ Total classes) × 100.</p>
+   </div>
+   <div class="card"><h3>Class records</h3><div id="attendanceRecords"></div></div>
+  </section>
+
+  <section class="page" id="assignments">
+   <div class="card">
+    <h3>Add an assignment</h3>
+    <label>Assignment title</label><input id="taskName" placeholder="e.g. Chemistry assignment 1">
+    <label>Subject</label><input id="taskSubject" placeholder="Subject name">
+    <label>Due date</label><input id="taskDate" type="date">
+    <button onclick="addTask()">+ Add assignment</button>
+   </div>
+   <div class="card"><h3>Your assignments</h3><div id="taskList"></div></div>
+  </section>
+
+  <section class="page" id="marks">
+   <div class="card">
+    <h3>Marks tracker</h3>
+    <p class="muted">Record your marks and monitor your performance.</p>
+    <label>Subject</label><input id="markSubject" placeholder="Subject name">
+    <label>Marks obtained</label><input id="markObtained" type="number" min="0" placeholder="e.g. 75">
+    <label>Maximum marks</label><input id="markMaximum" type="number" min="1" placeholder="e.g. 100">
+    <button onclick="addMark()">Save marks</button>
+   </div>
+   <div class="card"><h3>Performance records</h3><div id="markList"></div></div>
+  </section>
+
+  <section class="page" id="share">
+   <div class="card">
+    <h3>⇧ Metra Share</h3>
+    <p class="muted">A demo of sharing study materials directly with another student.</p>
+    <label>Recipient username</label><input id="recipient" placeholder="Enter student's username">
+    <label>Note or file name</label><input id="noteName" placeholder="e.g. Unit 2 Chemistry Notes.pdf">
+    <button onclick="shareNote()">Share material</button>
+   </div>
+   <div class="card"><h3>Sharing activity</h3><div id="shareList"><p class="muted">No sharing activity yet.</p></div></div>
+   <p class="notice">This is a demonstration. Actual private file sharing and downloads require a secure backend.</p>
+  </section>
+
+  <section class="page" id="ai">
+   <div class="card">
+    <h3>✧ Metra AI</h3>
+    <p class="muted">Your academic assistant (demo mode).</p>
+    <div id="chat" class="notice" style="min-height:90px;margin-bottom:15px">Hello! I'm Metra AI. Ask me about your attendance, assignments or academic planning.</div>
+    <textarea id="question" placeholder="Ask something about your academics..."></textarea>
+    <button onclick="askAI()">Send message →</button>
+   </div>
+   <p class="notice">This version uses sample responses, not a connected AI model.</p>
+  </section>
+
+  <section class="page" id="profile">
+   <div class="card">
+    <h3>Academic profile</h3>
+    <p class="muted">Set up your academic details.</p>
+    <label>Student name</label><input id="profileName" placeholder="Your name">
+    <label>Degree</label><input id="degree" placeholder="e.g. B.Tech">
+    <label>University / College</label><input id="college" placeholder="Your institution">
+    <label>Number of semesters</label><input id="semesters" type="number" min="1" max="20" placeholder="e.g. 8">
+    <label>Current semester</label><input id="currentSemester" type="number" min="1" placeholder="e.g. 1">
+    <label>Subjects (comma separated)</label><textarea id="subjects" placeholder="Mathematics, Chemistry, Physics..."></textarea>
+    <button onclick="saveProfile()">Save academic profile</button>
+   </div>
+  </section>
+ </main>
+</div>
+
+<script>
+const getData=(key,fallback)=>JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback));
+let attendance=getData('metraAttendance',{attended:4,total:5,records:[]});
+let tasks=getData('metraTasks',[]);
+let marks=getData('metraMarks',[]);
+let shares=getData('metraShares',[]);
+let profile=getData('metraProfile',{});
+let username='Student';
+
+function save(){
+ localStorage.setItem('metraAttendance',JSON.stringify(attendance));
+ localStorage.setItem('metraTasks',JSON.stringify(tasks));
+ localStorage.setItem('metraMarks',JSON.stringify(marks));
+ localStorage.setItem('metraShares',JSON.stringify(shares));
+ localStorage.setItem('metraProfile',JSON.stringify(profile));
+}
+function login(){
+ username=document.getElementById('username').value.trim()||'Student';
+ document.getElementById('login').style.display='none';
+ document.getElementById('app').style.display='block';
+ document.getElementById('greeting').textContent='WELCOME BACK, '+username.toUpperCase();
+ document.getElementById('welcome').textContent='Your dashboard';
+ refresh();
+}
+function logout(){
+ document.getElementById('app').style.display='none';
+ document.getElementById('login').style.display='grid';
+}
+function showPage(id,element){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+ if(element)element.classList.add('active');
+ else document.querySelectorAll('.nav').forEach(n=>{if(n.getAttribute('onclick').includes("'"+id+"'"))n.classList.add('active')});
+ document.getElementById('welcome').textContent=id.charAt(0).toUpperCase()+id.slice(1);
+}
+function recordClass(attended){
+ let subject=document.getElementById('attSubject').value.trim()||'General class';
+ attendance.total++;
+ if(attended)attendance.attended++;
+ attendance.records.unshift({subject,attended,date:new Date().toLocaleDateString()});
+ save();refresh();
+}
+function addTask(){
+ let name=document.getElementById('taskName').value.trim();
+ if(!name)return alert('Please enter an assignment title.');
+ tasks.push({name,subject:document.getElementById('taskSubject').value||'General',date:document.getElementById('taskDate').value,done:false});
+ document.getElementById('taskName').value='';
+ save();refresh();
+}
+function toggleTask(i){tasks[i].done=!tasks[i].done;save();refresh()}
+function addMark(){
+ let subject=document.getElementById('markSubject').value.trim();
+ let obtained=Number(document.getElementById('markObtained').value);
+ let maximum=Number(document.getElementById('markMaximum').value);
+ if(!subject||maximum<=0||obtained<0||obtained>maximum)return alert('Please enter valid marks.');
+ marks.push({subject,obtained,maximum});
+ save();refresh();
+}
+function shareNote(){
+ let recipient=document.getElementById('recipient').value.trim();
+ let note=document.getElementById('noteName').value.trim();
+ if(!recipient||!note)return alert('Enter both username and note name.');
+ shares.unshift({recipient,note});
+ save();refresh();
+}
+function askAI(){
+ let q=document.getElementById('question').value.trim();
+ if(!q)return;
+ let answer='I can help you plan your studies! Check your attendance and assignments in Metra. This is a sample response; live AI will be connected in a future version.';
+ if(q.toLowerCase().includes('attendance'))answer='Your current demo attendance is '+percent()+'%. Keep recording every class to monitor your progress.';
+ if(q.toLowerCase().includes('assignment'))answer='You have '+tasks.filter(t=>!t.done).length+' pending assignments in your tracker.';
+ document.getElementById('chat').innerHTML='<b>You:</b> '+escapeHTML(q)+'<br><br><b>Metra AI:</b> '+answer;
+ document.getElementById('question').value='';
+}
+function saveProfile(){
+ profile={name:document.getElementById('profileName').value,degree:document.getElementById('degree').value,college:document.getElementById('college').value,semesters:document.getElementById('semesters').value,currentSemester:document.getElementById('currentSemester').value,subjects:document.getElementById('subjects').value};
+ save();alert('Academic profile saved!');
+ refresh();
+}
+function percent(){return attendance.total?Math.round(attendance.attended/attendance.total*100):0}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function refresh(){
+ let p=percent();
+ document.getElementById('dashAttendance').textContent=p+'%';
+ document.getElementById('dashAssignments').textContent=tasks.length;
+ document.getElementById('dashCompleted').textContent=tasks.filter(t=>t.done).length;
+ document.getElementById('dashSubjects').textContent=profile.subjects?profile.subjects.split(',').filter(x=>x.trim()).length:5;
+ document.getElementById('dashProgress').style.width=p+'%';
+ document.getElementById('dashProgressText').textContent=p+'% attendance';
+ document.getElementById('attendancePercent').textContent=p+'%';
+ document.getElementById('attendanceProgress').style.width=p+'%';
+ document.getElementById('attendanceDetails').textContent=attendance.attended+' attended out of '+attendance.total+' total classes';
+ document.getElementById('attendanceRecords').innerHTML=attendance.records.length?attendance.records.map(r=>`<div class="row"><span>${escapeHTML(r.subject)}<br><small>${r.date}</small></span><span class="tag ${r.attended?'green':'orange'}">${r.attended?'Attended':'Missed'}</span></div>`).join(''):'<p class="muted">Your class records will appear here.</p>';
+ document.getElementById('taskList').innerHTML=tasks.length?tasks.map((t,i)=>`<div class="row"><div><b>${escapeHTML(t.name)}</b><br><small>${escapeHTML(t.subject)} · ${t.date||'No due date'}</small></div><label style="width:auto;margin:0"><input type="checkbox" style="width:auto;margin:0" ${t.done?'checked':''} onchange="toggleTask(${i})"> ${t.done?'Done':'Pending'}</label></div>`).join(''):'<p class="muted">No assignments added yet.</p>';
+ document.getElementById('markList').innerHTML=marks.length?marks.map(m=>`<div class="row"><span>${escapeHTML(m.subject)}</span><b>${m.obtained}/${m.maximum} (${Math.round(m.obtained/m.maximum*100)}%)</b></div>`).join(''):'<p class="muted">No marks recorded yet.</p>';
+ document.getElementById('shareList').innerHTML=shares.length?shares.map(s=>`<div class="row"><span>${escapeHTML(s.note)}<br><small>To: ${escapeHTML(s.recipient)}</small></span><span class="tag">Demo</span></div>`).join(''):'<p class="muted">No sharing activity yet.</p>';
+ if(profile.name)document.getElementById('profileName').value=profile.name;
+ if(profile.degree)document.getElementById('degree').value=profile.degree;
+ if(profile.college)document.getElementById('college').value=profile.college;
+ if(profile.semesters)document.getElementById('semesters').value=profile.semesters;
+ if(profile.currentSemester)document.getElementById('currentSemester').value=profile.currentSemester;
+ if(profile.subjects)document.getElementById('subjects').value=profile.subjects;
+}
+</script>
+</body>
+</html>
