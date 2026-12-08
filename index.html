@@ -73,7 +73,8 @@ textarea{min-height:90px;resize:vertical}
   <input id="username" placeholder="Enter your username">
   <label>Password</label>
   <input id="password" type="password" placeholder="Enter any demo password">
-  <button style="width:100%" onclick="login()">Explore Metra demo →</button>
+  <button style="width:100%" onclick="login()">Log in →</button>
+<button style="width:100%;margin-top:10px" onclick="register()">Create account</button>
   <p class="muted" style="font-size:12px;margin-top:15px">Demo access only. Real account registration will be added with a secure backend.</p>
  </div>
 </section>
@@ -219,13 +220,88 @@ function save(){
  localStorage.setItem('metraShares',JSON.stringify(shares));
  localStorage.setItem('metraProfile',JSON.stringify(profile));
 }
-function login(){
- username=document.getElementById('username').value.trim()||'Student';
- document.getElementById('login').style.display='none';
- document.getElementById('app').style.display='block';
- document.getElementById('greeting').textContent='WELCOME BACK, '+username.toUpperCase();
- document.getElementById('welcome').textContent='Your dashboard';
- refresh();
+async function login() {
+  const username = document.getElementById('username').value.trim();
+  const password = document.getElementById('password').value;
+
+  if (!username || !password) {
+    alert('Enter your username and password.');
+    return;
+  }
+
+  try {
+    const { data, error } = await window.metraSupabase.functions.invoke(
+      'quick-api',
+      {
+        body: {
+          action: 'login',
+          username,
+          password
+        }
+      }
+    );
+
+    if (error || !data?.access_token) {
+      alert(data?.error || 'Login failed. Please check your details.');
+      return;
+    }
+
+    const { error: sessionError } =
+      await window.metraSupabase.auth.setSession({
+        access_token: data.access_token,
+        refresh_token: data.refresh_token
+      });
+
+    if (sessionError) {
+      alert('Could not start your session.');
+      return;
+    }
+
+    document.getElementById('login').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    document.getElementById('greeting').textContent =
+      'WELCOME BACK, ' + username.toUpperCase();
+    document.getElementById('welcome').textContent = 'Your dashboard';
+
+    refresh();
+  } catch (error) {
+    alert('Connection problem. Please try again.');
+  }
+}
+  async function register() {
+  const username = prompt("Choose a username:");
+  if (!username) return;
+
+  const password = prompt("Create a password (minimum 8 characters):");
+  if (!password || password.length < 8) {
+    alert("Password must be at least 8 characters.");
+    return;
+  }
+
+  const email = prompt("Recovery email (optional). Leave blank to skip:");
+
+  try {
+    const { data, error } = await window.metraSupabase.functions.invoke(
+      "quick-api",
+      {
+        body: {
+          action: "register",
+          username,
+          password,
+          email: email?.trim() || null
+        }
+      }
+    );
+
+    if (error || data?.error) {
+      alert(data?.error || "Registration failed.");
+      return;
+    }
+
+    alert("Account created! You can now log in.");
+  } catch {
+    alert("Connection problem. Please try again.");
+  }
 }
 function logout(){
  document.getElementById('app').style.display='none';
