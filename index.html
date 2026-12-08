@@ -59,6 +59,7 @@ textarea{min-height:90px;resize:vertical}
  .top{align-items:flex-start}
 }
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 
@@ -306,6 +307,12 @@ function refresh(){
  if(profile.currentSemester)document.getElementById('currentSemester').value=profile.currentSemester;
  if(profile.subjects)document.getElementById('subjects').value=profile.subjects;
 }
+</script>
+<script>
+window.metraSupabase = supabase.createClient(
+  "https://zaqmxdkzstcvalubuylh.supabase.co",
+  "sb_publishable_BxyQmtiqUFtGYDSiQgBDzw_xZJFqVCl"
+);
 </script>
 </body>
 </html>
