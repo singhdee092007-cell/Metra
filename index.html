@@ -270,6 +270,28 @@ async function login() {
     alert('Connection problem. Please try again.');
   }
 }
+  
+async function restoreSession() {
+  const { data, error } = await window.metraSupabase.auth.getSession();
+
+  if (error || !data.session) return;
+
+  const { data: profile } = await window.metraSupabase
+    .from('profiles')
+    .select('username')
+    .eq('id', data.session.user.id)
+    .maybeSingle();
+
+  const username = profile?.username || 'Student';
+
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  document.getElementById('greeting').textContent =
+    'WELCOME BACK, ' + username.toUpperCase();
+  document.getElementById('welcome').textContent = 'Your dashboard';
+
+  refresh();
+}
   async function forgotPassword() {
   const username = prompt("Enter your Metra username:");
 
@@ -330,7 +352,8 @@ if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
     alert("Connection problem. Please try again.");
   }
 }
-function logout(){
+async function logout(){
+ await window.metraSupabase.auth.signOut();
  document.getElementById('app').style.display='none';
  document.getElementById('login').style.display='grid';
 }
@@ -416,6 +439,7 @@ window.metraSupabase = supabase.createClient(
   "https://zaqmxdkzstcvalubuylh.supabase.co",
   "sb_publishable_BxyQmtiqUFtGYDSiQgBDzw_xZJFqVCl"
 );
+restoreSession();
 </script>
 </body>
 </html>
