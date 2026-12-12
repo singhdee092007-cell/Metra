@@ -281,7 +281,12 @@ async function login() {
     return;
   }
 
-  const email = prompt("Recovery email (optional). Leave blank to skip:");
+  const email = prompt("Enter your recovery email (required):");
+
+if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+  alert("Please enter a valid recovery email address.");
+  return;
+}
 
   try {
     const { data, error } = await window.metraSupabase.functions.invoke(
