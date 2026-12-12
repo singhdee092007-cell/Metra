@@ -270,6 +270,26 @@ async function login() {
     alert('Connection problem. Please try again.');
   }
 }
+  async function forgotPassword() {
+  const username = prompt("Enter your Metra username:");
+
+  if (!username) return;
+
+  const { data, error } =
+    await window.metraSupabase.functions.invoke("quick-api", {
+      body: {
+        action: "forgot_password",
+        username: username.trim()
+      }
+    });
+
+  if (error) {
+    alert("Could not request password recovery. Please try again.");
+    return;
+  }
+
+  alert(data.message);
+}
   async function register() {
   const username = prompt("Choose a username:");
   if (!username) return;
