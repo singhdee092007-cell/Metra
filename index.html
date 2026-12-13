@@ -3,479 +3,324 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Metra | Student Academic ERP</title>
-<style>
-:root {
-  --bg:#f5f6fb; --card:#fff; --text:#20243a;
-  --muted:#777e94; --primary:#6558e8; --line:#e8e9f1;
-}
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer;border:0;border-radius:10px;padding:11px 16px;background:var(--primary);color:white;font-weight:600}
-button.secondary{background:#eeecff;color:var(--primary)}
-input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;background:white;margin:6px 0 13px}
-h1,h2,h3,p{margin-top:0}
-small,.muted{color:var(--muted)}
-#login{min-height:100vh;display:grid;place-items:center;padding:20px}
-.login-card{background:white;padding:35px;border-radius:20px;width:min(420px,100%);box-shadow:0 10px 40px #25204a12}
-.logo{font-size:30px;font-weight:800;color:var(--primary);letter-spacing:-1px}
-#app{display:none;min-height:100vh}
-.sidebar{position:fixed;inset:0 auto 0 0;width:235px;background:#fff;padding:27px 18px;border-right:1px solid var(--line)}
-.sidebar .logo{padding:0 12px 30px}
-.nav{display:flex;align-items:center;gap:12px;padding:13px 14px;margin:5px 0;border-radius:10px;color:#687087;cursor:pointer}
-.nav.active,.nav:hover{background:#efedff;color:var(--primary);font-weight:bold}
-.main{margin-left:235px;padding:30px;max-width:1500px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
-.card{background:var(--card);padding:21px;border:1px solid var(--line);border-radius:15px;margin-bottom:17px}
-.stat{font-size:28px;font-weight:800;margin:10px 0}
-.stat-label{color:var(--muted);font-size:14px}
-.content-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
-.progress{height:9px;background:#ececf5;border-radius:20px;overflow:hidden;margin:12px 0}
-.progress span{display:block;height:100%;background:var(--primary);border-radius:20px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
-.row:last-child{border:0}
-.tag{font-size:12px;padding:5px 9px;border-radius:20px;background:#efedff;color:var(--primary)}
-.tag.green{background:#e4f7ed;color:#16834b}
-.tag.orange{background:#fff1dc;color:#a76500}
-.page{display:none}.page.active{display:block}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.notice{background:#f0efff;padding:13px;border-radius:10px;color:#5146bd;font-size:13px}
-textarea{min-height:90px;resize:vertical}
-@media(max-width:850px){
- .sidebar{position:static;width:100%;height:auto;padding:12px;display:flex;align-items:center;overflow-x:auto}
- .sidebar .logo{padding:8px;margin-right:10px}
- .nav{white-space:nowrap;margin:0;padding:10px}
- .main{margin:0;padding:18px}
- .grid{grid-template-columns:repeat(2,1fr)}
- .content-grid{grid-template-columns:1fr}
-}
-@media(max-width:450px){
- .grid{grid-template-columns:1fr 1fr;gap:9px}
- .card{padding:15px}
- .stat{font-size:23px}
- .top{align-items:flex-start}
-}
-</style>
+<meta name="theme-color" content="#6b5ce7">
+<title>Metra — Your academics. Your control.</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+ --bg:#f7f7fc;--surface:#fff;--ink:#25243a;--muted:#85849a;--line:#ecebf4;
+ --purple:#6b5ce7;--purple-dark:#5748d5;--lav:#f0eeff;--blue:#eaf3ff;
+ --mint:#e7f8f0;--green:#19875a;--amber:#fff4df;--orange:#a96809;
+ --rose:#fff0f1;--red:#c94d5b;--shadow:0 12px 35px rgba(49,40,105,.07);
+}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 15px;background:var(--purple);color:#fff;font-weight:650;transition:.18s}
+button:hover{background:var(--purple-dark);transform:translateY(-1px)}button:disabled{opacity:.55;cursor:wait;transform:none}
+button.soft{background:var(--lav);color:var(--purple)}button.soft:hover{background:#e5e1ff}
+button.danger{background:var(--rose);color:var(--red)}button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+input,select,textarea{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);outline:none;margin:6px 0 14px}
+input:focus,select:focus,textarea:focus{border-color:#a49af5;box-shadow:0 0 0 3px #6b5ce71a}label{font-size:13px;font-weight:650;color:#55536d}
+h1,h2,h3,p{margin-top:0}h1{font-size:30px;letter-spacing:-1.1px;margin-bottom:5px}h2{font-size:22px;letter-spacing:-.5px}h3{font-size:16px;margin-bottom:7px}.muted,small{color:var(--muted)}small{font-size:12px}
+#auth{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 15% 15%,#e8e4ff 0,transparent 35%),radial-gradient(ellipse at 90% 85%,#e3f3ff 0,transparent 32%),var(--bg)}
+.auth-card{width:min(440px,100%);padding:34px;background:#ffffffed;border:1px solid #fff;border-radius:25px;box-shadow:var(--shadow)}
+.brand{font-size:31px;font-weight:850;letter-spacing:-1.8px;color:var(--purple)}.brand span{color:#b1a9f7}.auth-card .sub{color:var(--muted);margin:0 0 25px}
+#app{display:none;min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:250px;background:#fff;border-right:1px solid var(--line);padding:25px 17px;display:flex;flex-direction:column;z-index:5}
+.sidebar .brand{padding:0 13px 26px}.nav-label{padding:12px 13px 5px;color:#aaa8bb;font-size:10px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:12px;color:#77758d;margin:3px 0;cursor:pointer;font-weight:600;transition:.18s}
+.nav .ico{width:22px;text-align:center;font-size:17px}.nav:hover{background:#f8f7ff;color:var(--purple)}.nav.active{background:var(--lav);color:var(--purple)}
+.sidebar-bottom{margin-top:auto}.user-mini{display:flex;align-items:center;gap:10px;padding:13px;border-top:1px solid var(--line);margin-top:12px}.avatar{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#a99eff,#6b5ce7);display:grid;place-items:center;color:white;font-weight:800}
+.main{margin-left:250px;padding:30px;max-width:1600px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:27px}.eyebrow{color:var(--purple);font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.top-actions{display:flex;align-items:center;gap:10px}
+.page{display:none;animation:fade .22s ease}.page.active{display:block}@keyframes fade{from{opacity:.45;transform:translateY(4px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:18px}.two-col{display:grid;grid-template-columns:1.25fr 1fr;gap:17px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 4px 18px rgba(45,38,95,.025)}
+.stat-card{position:relative;overflow:hidden}.stat-card:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-28px;top:-30px;background:var(--tint,#f0eeff)}
+.stat-icon{width:35px;height:35px;border-radius:11px;background:var(--tint,#f0eeff);display:grid;place-items:center;margin-bottom:13px;color:var(--accent,var(--purple));font-size:17px}
+.stat{font-size:29px;font-weight:800;letter-spacing:-1px;margin:3px 0}.stat-label{font-size:13px;color:var(--muted)}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}.card-head h3{margin:0}
+.progress{height:9px;border-radius:30px;background:#efeff5;overflow:hidden;margin:13px 0}.progress span{display:block;height:100%;border-radius:30px;background:linear-gradient(90deg,#8b7df5,#5c4bd8);transition:width .3s}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row-main{min-width:0}.row-main strong{display:block;overflow-wrap:anywhere}.row-actions{display:flex;gap:6px;flex-shrink:0}.row-actions button{padding:7px 10px;font-size:12px}
+.pill{display:inline-flex;align-items:center;padding:5px 9px;border-radius:30px;font-size:11px;font-weight:750;background:var(--lav);color:var(--purple);white-space:nowrap}.pill.green{background:var(--mint);color:var(--green)}.pill.amber{background:var(--amber);color:var(--orange)}.pill.blue{background:var(--blue);color:#3974b9}.pill.rose{background:var(--rose);color:var(--red)}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px}.form-grid .full{grid-column:1/-1}.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.toolbar input{max-width:280px;margin:0}
+.notice{padding:13px 15px;border-radius:13px;background:var(--lav);color:#5b50b8;font-size:13px}.empty{text-align:center;padding:28px 15px;color:var(--muted)}.empty .empty-icon{font-size:25px;margin-bottom:8px}
+textarea{min-height:90px;resize:vertical}.page-intro{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin-bottom:17px}.page-intro p{margin:0;color:var(--muted)}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#201b3d66;z-index:20;place-items:center;padding:18px}.modal-backdrop.open{display:grid}.modal{width:min(520px,100%);max-height:90vh;overflow:auto;background:#fff;border-radius:20px;padding:23px;box-shadow:var(--shadow)}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.toast{position:fixed;bottom:22px;right:22px;background:#27243e;color:#fff;padding:13px 17px;border-radius:12px;box-shadow:var(--shadow);z-index:50;display:none;max-width:min(90vw,420px)}.toast.show{display:block}
+.hidden{display:none!important}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col{grid-template-columns:1fr}}
+@media(max-width:760px){.sidebar{position:sticky;top:0;width:100%;height:auto;padding:10px 12px;display:block;overflow-x:auto;white-space:nowrap}.sidebar .brand{display:inline-block;padding:5px 12px 8px;margin-right:8px}.nav-label,.sidebar-bottom,.user-mini{display:none}.nav{display:inline-flex;padding:9px 11px;margin:0 2px;font-size:13px}.nav .ico{width:auto}.main{margin:0;padding:20px 14px}.topbar{margin-bottom:20px}.topbar .tagline{display:none}.page-intro{align-items:flex-start;flex-direction:column}.grid{gap:9px}.card{padding:16px;border-radius:15px}}
+@media(max-width:430px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{font-size:24px}.stat-label{font-size:11px}.row{align-items:flex-start}.row-actions{flex-wrap:wrap}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}h1{font-size:26px}}
+</style>
 </head>
 <body>
-
-<section id="login">
- <div class="login-card">
-  <div class="logo">metra.</div>
-  <p class="muted">Your academics. Your control.</p>
-  <h2>Welcome to Metra</h2>
-  <p class="muted">Your personal academic management space.</p>
-  <label>Username</label>
-  <input id="username" placeholder="Enter your username">
-  <label>Password</label>
-  <input id="password" type="password" placeholder="Enter your password">
-
-<button style="width:100%;margin-top:8px" onclick="login()">Log in</button>
-
-<button style="width:100%;margin-top:10px" onclick="forgotPassword()">Forgot Password?</button>
-
-<button style="width:100%;margin-top:10px" onclick="register()">Create account</button>
+<section id="auth">
+ <div class="auth-card">
+  <div class="brand">metra<span>.</span></div>
+  <p class="sub">Your academics. Your control.</p>
+  <h2 id="authTitle">Welcome back</h2>
+  <p class="muted" id="authHint">Sign in to your personal academic space.</p>
+  <div id="loginFields">
+   <label>Username</label><input id="loginUsername" autocomplete="username" placeholder="Your username">
+   <label>Password</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password">
+   <button id="loginBtn" style="width:100%" onclick="login()">Log in</button>
+   <div class="toolbar" style="justify-content:space-between;margin-top:14px"><button class="soft" onclick="forgotPassword()">Forgot password?</button><button class="ghost" onclick="showAuth('register')">Create account</button></div>
+  </div>
+  <div id="registerFields" class="hidden">
+   <label>Username</label><input id="regUsername" autocomplete="username" placeholder="Choose a username">
+   <label>Password (minimum 8 characters)</label><input id="regPassword" type="password" autocomplete="new-password" placeholder="Create a password">
+   <label>Recovery email (required)</label><input id="regEmail" type="email" autocomplete="email" placeholder="you@example.com">
+   <button style="width:100%" onclick="register()">Create account</button>
+   <button class="soft" style="width:100%;margin-top:9px" onclick="showAuth('login')">Back to login</button>
+  </div>
+  <p class="muted" style="font-size:11px;margin:18px 0 0">Your account is protected by Supabase authentication.</p>
  </div>
 </section>
 
 <div id="app">
  <aside class="sidebar">
-  <div class="logo">metra.</div>
-  <div class="nav active" onclick="showPage('dashboard',this)">⌂ Dashboard</div>
-  <div class="nav" onclick="showPage('attendance',this)">◷ Attendance</div>
-  <div class="nav" onclick="showPage('assignments',this)">▤ Assignments</div>
-  <div class="nav" onclick="showPage('marks',this)">★ Marks</div>
-  <div class="nav" onclick="showPage('share',this)">⇧ Metra Share</div>
-  <div class="nav" onclick="showPage('ai',this)">✧ Metra AI</div>
-  <div class="nav" onclick="showPage('profile',this)">⚙ Academic Profile</div>
-  <div class="nav" onclick="logout()">↪ Log out</div>
+  <div class="brand">metra<span>.</span></div>
+  <div class="nav-label">Workspace</div>
+  <div class="nav active" data-page="dashboard" onclick="showPage('dashboard')"><span class="ico">⌂</span>Dashboard</div>
+  <div class="nav" data-page="subjects" onclick="showPage('subjects')"><span class="ico">▦</span>Subjects</div>
+  <div class="nav" data-page="attendance" onclick="showPage('attendance')"><span class="ico">◷</span>Attendance</div>
+  <div class="nav" data-page="assignments" onclick="showPage('assignments')"><span class="ico">▤</span>Assignments</div>
+  <div class="nav" data-page="marks" onclick="showPage('marks')"><span class="ico">✧</span>Marks</div>
+  <div class="nav-label">More</div>
+  <div class="nav" data-page="notes" onclick="showPage('notes')"><span class="ico">▧</span>My notes</div>
+  <div class="nav" data-page="share" onclick="showPage('share')"><span class="ico">⇧</span>Metra Share</div>
+  <div class="nav" data-page="ai" onclick="showPage('ai')"><span class="ico">✦</span>Metra AI</div>
+  <div class="nav" data-page="profile" onclick="showPage('profile')"><span class="ico">⚙</span>Academic profile</div>
+  <div class="nav" data-page="settings" onclick="showPage('settings')"><span class="ico">⌘</span>Account settings</div>
+  <div class="sidebar-bottom"><div class="user-mini"><div class="avatar" id="avatar">S</div><div><strong id="sideName">Student</strong><br><small>Student workspace</small></div></div><button class="ghost" style="width:100%" onclick="logout()">↪ Log out</button></div>
  </aside>
-
  <main class="main">
-  <div class="top">
-   <div><small id="greeting">YOUR ACADEMIC SPACE</small><h2 id="welcome">Dashboard</h2></div>
-   <span class="tag">Student workspace</span>
-  </div>
+  <header class="topbar"><div><div class="eyebrow" id="greeting">YOUR ACADEMIC SPACE</div><h1 id="pageTitle">Dashboard</h1><div class="muted tagline">A calmer way to stay on top of your studies.</div></div><span class="pill">✦ Student workspace</span></header>
 
   <section class="page active" id="dashboard">
    <div class="grid">
-    <div class="card"><div class="stat-label">Overall attendance</div><div class="stat" id="dashAttendance">80%</div><div class="stat-label">Across your subjects</div></div>
-    <div class="card"><div class="stat-label">Assignments</div><div class="stat" id="dashAssignments">0</div><div class="stat-label">Total added</div></div>
-    <div class="card"><div class="stat-label">Completed tasks</div><div class="stat" id="dashCompleted">0</div><div class="stat-label">Assignments submitted</div></div>
-    <div class="card"><div class="stat-label">Subjects</div><div class="stat" id="dashSubjects">5</div><div class="stat-label">Current semester</div></div>
+    <div class="card stat-card"><div class="stat-icon">◷</div><div class="stat-label">Overall attendance</div><div class="stat" id="dashAttendance">—</div><small>Across recorded classes</small></div>
+    <div class="card stat-card" style="--tint:#eaf3ff;--accent:#4786c9"><div class="stat-icon">▤</div><div class="stat-label">Assignments</div><div class="stat" id="dashAssignments">0</div><small>Total added</small></div>
+    <div class="card stat-card" style="--tint:#e7f8f0;--accent:#19875a"><div class="stat-icon">✓</div><div class="stat-label">Completed tasks</div><div class="stat" id="dashCompleted">0</div><small>Marked as submitted</small></div>
+    <div class="card stat-card" style="--tint:#fff4df;--accent:#a96809"><div class="stat-icon">▦</div><div class="stat-label">Subjects</div><div class="stat" id="dashSubjects">0</div><small>In your workspace</small></div>
    </div>
-   <div class="content-grid">
-    <div class="card">
-     <h3>Attendance overview</h3>
-     <p class="muted">Your current attendance progress</p>
-     <div class="progress"><span id="dashProgress" style="width:80%"></span></div>
-     <strong id="dashProgressText">80% attendance</strong>
-     <div class="notice" style="margin-top:18px">Keep tracking your classes regularly to stay on top of your attendance.</div>
-    </div>
-    <div class="card">
-     <h3>Quick actions</h3>
-     <div class="row"><span>Track attendance</span><button class="secondary" onclick="showPage('attendance')">Open</button></div>
-     <div class="row"><span>Manage assignments</span><button class="secondary" onclick="showPage('assignments')">Open</button></div>
-     <div class="row"><span>Ask Metra AI</span><button class="secondary" onclick="showPage('ai')">Open</button></div>
-    </div>
+   <div class="two-col">
+    <div class="card"><div class="card-head"><h3>Attendance overview</h3><span class="pill" id="attendancePill">No data yet</span></div><p class="muted">Your attendance progress at a glance.</p><div class="progress"><span id="dashProgress" style="width:0%"></span></div><strong id="dashProgressText">Add your class totals to begin</strong><div class="notice" style="margin-top:18px">Small steps add up. Record each class to keep your progress accurate.</div></div>
+    <div class="card"><div class="card-head"><h3>Quick actions</h3></div><div class="row"><span>Record a class</span><button class="soft" onclick="showPage('attendance')">Open</button></div><div class="row"><span>Add an assignment</span><button class="soft" onclick="showPage('assignments')">Open</button></div><div class="row"><span>Manage subjects</span><button class="soft" onclick="showPage('subjects')">Open</button></div></div>
    </div>
+   <div class="card"><div class="card-head"><h3>Upcoming assignments</h3><button class="soft" onclick="showPage('assignments')">View all</button></div><div id="upcomingList"></div></div>
+  </section>
+
+  <section class="page" id="subjects">
+   <div class="page-intro"><div><h2>Subjects</h2><p>Organise your semester, one subject at a time.</p></div></div>
+   <div class="card"><div class="card-head"><h3 id="subjectFormTitle">Add a subject</h3><span class="pill blue">Your semester</span></div><input id="subjectId" type="hidden"><div class="form-grid"><div><label>Subject name</label><input id="subjectName" placeholder="e.g. Applied Chemistry"></div><div><label>Subject code (optional)</label><input id="subjectCode" placeholder="e.g. BAS102"></div><div><label>Semester</label><input id="subjectSemester" type="number" min="1" placeholder="e.g. 1"></div><div><label>Teacher (optional)</label><input id="subjectTeacher" placeholder="Faculty name"></div></div><div class="toolbar"><button onclick="saveSubject()">Save subject</button><button class="soft hidden" id="cancelSubject" onclick="resetSubjectForm()">Cancel edit</button></div></div>
+   <div class="card"><div class="card-head"><h3>Your subjects</h3><span class="pill" id="subjectCount">0 subjects</span></div><div id="subjectList"></div></div>
   </section>
 
   <section class="page" id="attendance">
-   <div class="card">
-    <h3>Attendance manager</h3>
-    <p class="muted">Add your attended and missed classes.</p>
-     
-<label>Classes attended so far</label>
-<input id="initialAttended" type="number" min="0" placeholder="e.g. 35">
-
-<label>Classes missed so far</label>
-<input id="initialMissed" type="number" min="0" placeholder="e.g. 5">
-
-<button class="secondary" onclick="setAttendanceTotals()">Save totals</button>
-
-    <label>Subject</label><input id="attSubject" placeholder="e.g. Applied Chemistry">
-    <div class="actions">
-     <button onclick="recordClass(true)">✓ Attended</button>
-     <button class="secondary" onclick="recordClass(false)">✕ Missed</button>
-    </div>
+   <div class="page-intro"><div><h2>Attendance</h2><p>Set your starting totals, then keep recording every class.</p></div></div>
+   <div class="two-col">
+    <div class="card"><h3>Starting attendance totals</h3><p class="muted">Enter your attended and missed classes so far. Saving these sets your baseline.</p><div class="form-grid"><div><label>Classes attended</label><input id="initialAttended" type="number" min="0" step="1" placeholder="e.g. 35"></div><div><label>Classes missed</label><input id="initialMissed" type="number" min="0" step="1" placeholder="e.g. 5"></div></div><button onclick="setAttendanceTotals()">Save starting totals</button><hr style="border:0;border-top:1px solid var(--line);margin:20px 0"><h3>Record a new class</h3><label>Subject</label><select id="attSubject"><option value="">Choose a subject</option></select><label>Or enter subject name</label><input id="attSubjectCustom" placeholder="Optional subject name"><div class="toolbar"><button onclick="recordClass(true)">✓ Attended</button><button class="soft" onclick="recordClass(false)">✕ Missed</button></div></div>
+    <div class="card"><h3>Attendance summary</h3><div class="stat" id="attendancePercent">0%</div><div class="progress"><span id="attendanceProgress" style="width:0%"></span></div><p id="attendanceDetails" class="muted">0 attended out of 0 total classes</p><div class="grid" style="grid-template-columns:1fr 1fr;margin:0"><div><span class="pill green">Attended</span><div class="stat" id="attendedCount">0</div></div><div><span class="pill rose">Missed</span><div class="stat" id="missedCount">0</div></div></div></div>
    </div>
-   <div class="card">
-    <h3>Attendance summary</h3>
-    <div class="stat" id="attendancePercent">80%</div>
-    <div class="progress"><span id="attendanceProgress" style="width:80%"></span></div>
-    <p id="attendanceDetails" class="muted">4 attended out of 5 classes (demo starting values)</p>
-    <p class="notice">Tip: Attendance percentage = (Classes attended ÷ Total classes) × 100.</p>
-   </div>
-   <div class="card"><h3>Class records</h3><div id="attendanceRecords"></div></div>
+   <div class="card"><div class="card-head"><h3>Class records</h3><span class="pill" id="recordCount">0 records</span></div><div id="attendanceRecords"></div></div>
   </section>
 
   <section class="page" id="assignments">
-   <div class="card">
-    <h3>Add an assignment</h3>
-    <label>Assignment title</label><input id="taskName" placeholder="e.g. Chemistry assignment 1">
-    <label>Subject</label><input id="taskSubject" placeholder="Subject name">
-    <label>Due date</label><input id="taskDate" type="date">
-    <button onclick="addTask()">+ Add assignment</button>
-   </div>
-   <div class="card"><h3>Your assignments</h3><div id="taskList"></div></div>
+   <div class="page-intro"><div><h2>Assignments</h2><p>Keep deadlines and submissions in one place.</p></div></div>
+   <div class="card"><h3 id="taskFormTitle">Add an assignment</h3><input id="taskId" type="hidden"><div class="form-grid"><div><label>Assignment title</label><input id="taskName" placeholder="e.g. Chemistry assignment 1"></div><div><label>Subject</label><select id="taskSubject"><option value="">Choose subject</option></select></div><div><label>Due date</label><input id="taskDate" type="date"></div><div><label>Status</label><select id="taskStatus"><option value="pending">Pending</option><option value="in_progress">In progress</option><option value="done">Submitted</option></select></div></div><div class="toolbar"><button onclick="saveTask()">Save assignment</button><button class="soft hidden" id="cancelTask" onclick="resetTaskForm()">Cancel edit</button></div></div>
+   <div class="card"><div class="card-head"><h3>Your assignments</h3><span class="pill" id="taskCount">0 items</span></div><div id="taskList"></div></div>
   </section>
 
   <section class="page" id="marks">
-   <div class="card">
-    <h3>Marks tracker</h3>
-    <p class="muted">Record your marks and monitor your performance.</p>
-    <label>Subject</label><input id="markSubject" placeholder="Subject name">
-    <label>Marks obtained</label><input id="markObtained" type="number" min="0" placeholder="e.g. 75">
-    <label>Maximum marks</label><input id="markMaximum" type="number" min="1" placeholder="e.g. 100">
-    <button onclick="addMark()">Save marks</button>
-   </div>
-   <div class="card"><h3>Performance records</h3><div id="markList"></div></div>
+   <div class="page-intro"><div><h2>Marks</h2><p>Track your performance and correct entries whenever needed.</p></div></div>
+   <div class="card"><h3 id="markFormTitle">Add marks</h3><input id="markId" type="hidden"><div class="form-grid"><div><label>Subject</label><select id="markSubject"><option value="">Choose subject</option></select></div><div><label>Assessment name</label><input id="markExam" placeholder="e.g. Class test 1"></div><div><label>Marks obtained</label><input id="markObtained" type="number" min="0" step="0.5" placeholder="e.g. 75"></div><div><label>Maximum marks</label><input id="markMaximum" type="number" min="1" step="0.5" placeholder="e.g. 100"></div></div><div class="toolbar"><button onclick="saveMark()">Save marks</button><button class="soft hidden" id="cancelMark" onclick="resetMarkForm()">Cancel edit</button></div></div>
+   <div class="card"><div class="card-head"><h3>Performance records</h3><span class="pill" id="markCount">0 records</span></div><div id="markList"></div></div>
+  </section>
+
+  <section class="page" id="notes">
+   <div class="page-intro"><div><h2>My notes</h2><p>Keep track of your study materials by subject and semester.</p></div></div>
+   <div class="card"><h3 id="noteFormTitle">Add a note or file reference</h3><input id="noteId" type="hidden"><div class="form-grid"><div><label>Title</label><input id="noteTitle" placeholder="e.g. Unit 2 Chemistry Notes"></div><div><label>Subject</label><select id="noteSubject"><option value="">Choose subject</option></select></div><div class="full"><label>File link (optional)</label><input id="noteUrl" type="url" placeholder="Paste a link to your stored file"></div><div class="full"><label>Description (optional)</label><textarea id="noteDescription" placeholder="What does this note contain?"></textarea></div></div><div class="toolbar"><button onclick="saveNote()">Save note</button><button class="soft hidden" id="cancelNote" onclick="resetNoteForm()">Cancel edit</button></div><p class="muted" style="font-size:12px;margin:12px 0 0">This records note details and links. Actual file upload/storage is not enabled in this version.</p></div>
+   <div class="card"><div class="card-head"><h3>Your notes</h3><span class="pill" id="noteCount">0 notes</span></div><div id="noteList"></div></div>
   </section>
 
   <section class="page" id="share">
-   <div class="card">
-    <h3>⇧ Metra Share</h3>
-    <p class="muted">A demo of sharing study materials directly with another student.</p>
-    <label>Recipient username</label><input id="recipient" placeholder="Enter student's username">
-    <label>Note or file name</label><input id="noteName" placeholder="e.g. Unit 2 Chemistry Notes.pdf">
-    <button onclick="shareNote()">Share material</button>
-   </div>
-   <div class="card"><h3>Sharing activity</h3><div id="shareList"><p class="muted">No sharing activity yet.</p></div></div>
-   <p class="notice">This is a demonstration. Actual private file sharing and downloads require a secure backend.</p>
+   <div class="page-intro"><div><h2>Metra Share</h2><p>Keep a record of materials you intend to share.</p></div></div>
+   <div class="card"><h3>Share a note</h3><div class="form-grid"><div><label>Recipient username</label><input id="recipient" placeholder="Student username"></div><div><label>Note title</label><input id="shareNoteTitle" placeholder="e.g. Unit 1 Notes"></div></div><button onclick="shareNote()">Record share</button><p class="muted" style="font-size:12px;margin:12px 0 0">Sharing is currently a local activity record; private delivery and permissions need a separate secure sharing backend.</p></div>
+   <div class="card"><h3>Sharing activity</h3><div id="shareList"></div></div>
   </section>
 
   <section class="page" id="ai">
-   <div class="card">
-    <h3>✧ Metra AI</h3>
-    <p class="muted">Your academic assistant (demo mode).</p>
-    <div id="chat" class="notice" style="min-height:90px;margin-bottom:15px">Hello! I'm Metra AI. Ask me about your attendance, assignments or academic planning.</div>
-    <textarea id="question" placeholder="Ask something about your academics..."></textarea>
-    <button onclick="askAI()">Send message →</button>
-   </div>
-   <p class="notice">This version uses sample responses, not a connected AI model.</p>
+   <div class="page-intro"><div><h2>Metra AI</h2><p>A space for academic planning and questions.</p></div></div>
+   <div class="card"><span class="pill blue">Preview mode</span><div id="chat" class="notice" style="margin:16px 0">Hello! I'm Metra AI. I can show simple summaries from the information saved in this workspace.</div><textarea id="question" placeholder="Ask about your attendance or assignments..."></textarea><button onclick="askAI()">Send message →</button><p class="muted" style="font-size:12px;margin:12px 0 0">AI responses are sample summaries, not a connected AI model.</p></div>
   </section>
 
   <section class="page" id="profile">
-   <div class="card">
-    <h3>Academic profile</h3>
-    <p class="muted">Set up your academic details.</p>
-    <label>Student name</label><input id="profileName" placeholder="Your name">
-    <label>Degree</label><input id="degree" placeholder="e.g. B.Tech">
-    <label>University / College</label><input id="college" placeholder="Your institution">
-    <label>Number of semesters</label><input id="semesters" type="number" min="1" max="20" placeholder="e.g. 8">
-    <label>Current semester</label><input id="currentSemester" type="number" min="1" placeholder="e.g. 1">
-    <label>Subjects (comma separated)</label><textarea id="subjects" placeholder="Mathematics, Chemistry, Physics..."></textarea>
-    <button onclick="saveProfile()">Save academic profile</button>
-   </div>
+   <div class="page-intro"><div><h2>Academic profile</h2><p>Your academic details and semester setup.</p></div></div>
+   <div class="card"><h3>Your details</h3><div class="form-grid"><div><label>Student name</label><input id="profileName" placeholder="Your name"></div><div><label>Degree</label><input id="degree" placeholder="e.g. B.Tech"></div><div><label>College / University</label><input id="college" placeholder="Institution name"></div><div><label>Number of semesters</label><input id="semesters" type="number" min="1" max="20" placeholder="e.g. 8"></div><div><label>Current semester</label><input id="currentSemester" type="number" min="1" placeholder="e.g. 1"></div></div><button onclick="saveProfile()">Save profile</button></div>
+  </section>
+
+  <section class="page" id="settings">
+   <div class="page-intro"><div><h2>Account settings</h2><p>Manage your Metra account and sign-in session.</p></div></div>
+   <div class="card"><h3>Account security</h3><p class="muted">Your account uses your existing Supabase login. Your recovery email is the one registered with your account.</p><button class="ghost" onclick="logout()">Log out</button></div>
+   <div class="card" style="border-color:#f3d5d9"><h3 style="color:var(--red)">Delete account</h3><p class="muted">Permanently delete your Metra account and its academic records. This action cannot be undone. You will need to confirm your username and current password.</p><button class="danger" onclick="deleteAccount()">Delete my account</button></div>
   </section>
  </main>
 </div>
 
+<div class="modal-backdrop" id="editModal" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="card-head"><h3 id="modalTitle">Edit item</h3><button class="ghost" onclick="closeModal()">✕</button></div><div id="modalBody"></div><div class="modal-actions"><button class="soft" onclick="closeModal()">Cancel</button><button onclick="saveModalEdit()">Save changes</button></div></div></div>
+<div class="toast" id="toast"></div>
+
 <script>
-const getData=(key,fallback)=>JSON.parse(localStorage.getItem(key)||JSON.stringify(fallback));
-let attendance=getData('metraAttendance',{attended:4,total:5,records:[]});
-let tasks=getData('metraTasks',[]);
-let marks=getData('metraMarks',[]);
-let shares=getData('metraShares',[]);
-let profile=getData('metraProfile',{});
-let username='Student';
-
-function save(){
- localStorage.setItem('metraAttendance',JSON.stringify(attendance));
- localStorage.setItem('metraTasks',JSON.stringify(tasks));
- localStorage.setItem('metraMarks',JSON.stringify(marks));
- localStorage.setItem('metraShares',JSON.stringify(shares));
- localStorage.setItem('metraProfile',JSON.stringify(profile));
+const SUPABASE_URL="https://zaqmxdkzstcvalubuylh.supabase.co";
+const SUPABASE_KEY="sb_publishable_BxyQmtiqUFtGYDSiQgBDzw_xZJFqVCl";
+window.metraSupabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=window.metraSupabase;
+const tables={subjects:"metra_subjects",attendance:"metra_attendance",tasks:"metra_assignments",marks:"metra_marks",notes:"metra_notes",profile:"metra_profiles"};
+let currentUser=null,username="Student",data={subjects:[],attendance:[],tasks:[],marks:[],notes:[],shares:[],profile:{}},editing=null,toastTimer;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function notify(message){$("toast").textContent=message;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),2800)}
+function showAuth(mode){$("loginFields").classList.toggle("hidden",mode!=="login");$("registerFields").classList.toggle("hidden",mode!=="register");$("authTitle").textContent=mode==="login"?"Welcome back":"Create your Metra account";$("authHint").textContent=mode==="login"?"Sign in to your personal academic space.":"A username, password and recovery email are required."}
+async function login(){
+ const u=$("loginUsername").value.trim(),p=$("loginPassword").value;if(!u||!p)return notify("Enter your username and password.");
+ const btn=$("loginBtn");btn.disabled=true;
+ try{const {data:r,error}=await db.functions.invoke("quick-api",{body:{action:"login",username:u,password:p}});if(error||!r?.access_token)throw new Error(r?.error||"Login failed. Check your details.");const {error:e}=await db.auth.setSession({access_token:r.access_token,refresh_token:r.refresh_token});if(e)throw e;await enterApp(u)}
+ catch(e){notify(e.message||"Could not log in. Please try again.")}finally{btn.disabled=false}
 }
-async function login() {
-  const username = document.getElementById('username').value.trim();
-  const password = document.getElementById('password').value;
-
-  if (!username || !password) {
-    alert('Enter your username and password.');
-    return;
-  }
-
-  try {
-    const { data, error } = await window.metraSupabase.functions.invoke(
-      'quick-api',
-      {
-        body: {
-          action: 'login',
-          username,
-          password
-        }
-      }
-    );
-
-    if (error || !data?.access_token) {
-      alert(data?.error || 'Login failed. Please check your details.');
-      return;
-    }
-
-    const { error: sessionError } =
-      await window.metraSupabase.auth.setSession({
-        access_token: data.access_token,
-        refresh_token: data.refresh_token
-      });
-
-    if (sessionError) {
-      alert('Could not start your session.');
-      return;
-    }
-
-    document.getElementById('login').style.display = 'none';
-    document.getElementById('app').style.display = 'block';
-    document.getElementById('greeting').textContent =
-      'WELCOME BACK, ' + username.toUpperCase();
-    document.getElementById('welcome').textContent = 'Your dashboard';
-
-    refresh();
-  } catch (error) {
-    alert('Connection problem. Please try again.');
-  }
+async function register(){
+ const u=$("regUsername").value.trim(),p=$("regPassword").value,email=$("regEmail").value.trim();
+ if(!/^[a-zA-Z0-9_]{3,24}$/.test(u))return notify("Username must be 3–24 letters, numbers or underscores.");
+ if(p.length<8)return notify("Password must be at least 8 characters.");
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return notify("Enter a valid recovery email.");
+ try{const {data:r,error}=await db.functions.invoke("quick-api",{body:{action:"register",username:u,password:p,email}});if(error||r?.error)throw new Error(r?.error||"Registration failed.");notify("Account created. You can now log in.");showAuth("login")}
+ catch(e){notify(e.message||"Registration failed.")}
 }
-  
-async function restoreSession() {
-  const { data, error } = await window.metraSupabase.auth.getSession();
-
-  if (error || !data.session) return;
-
-  const { data: profile } = await window.metraSupabase
-    .from('profiles')
-    .select('username')
-    .eq('id', data.session.user.id)
-    .maybeSingle();
-
-  const username = profile?.username || 'Student';
-
-  document.getElementById('login').style.display = 'none';
-  document.getElementById('app').style.display = 'block';
-  document.getElementById('greeting').textContent =
-    'WELCOME BACK, ' + username.toUpperCase();
-  document.getElementById('welcome').textContent = 'Your dashboard';
-
-  refresh();
+async function forgotPassword(){
+ const u=prompt("Enter your Metra username:");if(!u)return;
+ try{const {data:r,error}=await db.functions.invoke("quick-api",{body:{action:"forgot_password",username:u.trim()}});if(error)throw error;alert(r?.message||"If the account exists, recovery instructions will be sent.")}
+ catch(e){notify("Could not request recovery. Please try again.")}
 }
-  async function forgotPassword() {
-  const username = prompt("Enter your Metra username:");
-
-  if (!username) return;
-
-  const { data, error } =
-    await window.metraSupabase.functions.invoke("quick-api", {
-      body: {
-        action: "forgot_password",
-        username: username.trim()
-      }
-    });
-
-  if (error) {
-    alert("Could not request password recovery. Please try again.");
-    return;
-  }
-
-  alert(data.message);
+async function restoreSession(){
+ const {data:r,error}=await db.auth.getSession();if(error||!r.session)return;
+ const {data:p}=await db.from("profiles").select("username").eq("id",r.session.user.id).maybeSingle();await enterApp(p?.username||"Student");
 }
-  async function register() {
-  const username = prompt("Choose a username:");
-  if (!username) return;
-
-  const password = prompt("Create a password (minimum 8 characters):");
-  if (!password || password.length < 8) {
-    alert("Password must be at least 8 characters.");
-    return;
-  }
-
-  const email = prompt("Enter your recovery email (required):");
-
-if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-  alert("Please enter a valid recovery email address.");
-  return;
+async function enterApp(u){
+ currentUser=(await db.auth.getUser()).data.user;username=u||"Student";
+ $("auth").style.display="none";$("app").style.display="block";$("greeting").textContent="WELCOME BACK, "+username.toUpperCase();$("sideName").textContent=username;$("avatar").textContent=username.charAt(0).toUpperCase();
+ await loadAll();
 }
-
-  try {
-    const { data, error } = await window.metraSupabase.functions.invoke(
-      "quick-api",
-      {
-        body: {
-          action: "register",
-          username,
-          password,
-          email: email?.trim() || null
-        }
-      }
-    );
-
-    if (error || data?.error) {
-      alert(data?.error || "Registration failed.");
-      return;
-    }
-
-    alert("Account created! You can now log in.");
-  } catch {
-    alert("Connection problem. Please try again.");
-  }
+async function logout(){await db.auth.signOut();currentUser=null;$("app").style.display="none";$("auth").style.display="grid";showAuth("login")}
+async function loadRows(key){
+ const {data:rows,error}=await db.from(tables[key]).select("*").order("created_at",{ascending:false});
+ if(error)throw error;return rows||[];
 }
-async function logout(){
- await window.metraSupabase.auth.signOut();
- document.getElementById('app').style.display='none';
- document.getElementById('login').style.display='grid';
+async function loadAll(){
+ try{
+  const [subjects,attendance,tasks,marks,notes,profiles]=await Promise.all(["subjects","attendance","tasks","marks","notes"].map(loadRows).concat([db.from(tables.profile).select("*").maybeSingle()]));
+  data.subjects=subjects;data.attendance=attendance;data.tasks=tasks;data.marks=marks;data.notes=notes;data.profile=profiles.data||{};
+  renderAll();
+ }catch(e){notify("Could not load your academic data. Check that the Metra database setup has been run.");console.error(e)}
 }
-function showPage(id,element){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
- if(element)element.classList.add('active');
- else document.querySelectorAll('.nav').forEach(n=>{if(n.getAttribute('onclick').includes("'"+id+"'"))n.classList.add('active')});
- document.getElementById('welcome').textContent=id.charAt(0).toUpperCase()+id.slice(1);
+async function insertRow(key,payload){const {error}=await db.from(tables[key]).insert({...payload,user_id:currentUser.id});if(error)throw error;await loadAll()}
+async function updateRow(key,id,payload){const {error}=await db.from(tables[key]).update(payload).eq("id",id);if(error)throw error;await loadAll()}
+async function deleteRow(key,id){if(!confirm("Delete this item? This cannot be undone."))return;const {error}=await db.from(tables[key]).delete().eq("id",id);if(error){notify(error.message);return}await loadAll();notify("Item deleted.")}
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.page===id));$("pageTitle").textContent=id==="profile"?"Academic profile":id==="settings"?"Account settings":id.charAt(0).toUpperCase()+id.slice(1);if(id==="attendance"||id==="assignments"||id==="marks"||id==="notes")fillSubjectOptions()}
+function percent(){const total=data.attendance.length?data.attendance.filter(r=>r.status==="attended").length:0;return data.attendance.length?Math.round(total/data.attendance.length*100):0}
+function attendanceTotals(){const base=data.attendance.find(r=>r.is_baseline)||{};const attended=Number(base.baseline_attended||0)+data.attendance.filter(r=>!r.is_baseline&&r.status==="attended").length,missed=Number(base.baseline_missed||0)+data.attendance.filter(r=>!r.is_baseline&&r.status==="missed").length;return{attended,missed,total:attended+missed}}
+function renderAll(){renderDashboard();renderSubjects();renderAttendance();renderTasks();renderMarks();renderNotes();renderShares();fillSubjectOptions();fillProfile()}
+function renderDashboard(){
+ const a=attendanceTotals(),p=a.total?Math.round(a.attended/a.total*100):0;
+ $("dashAttendance").textContent=a.total?p+"%":"—";$("dashAssignments").textContent=data.tasks.length;$("dashCompleted").textContent=data.tasks.filter(t=>t.status==="done").length;$("dashSubjects").textContent=data.subjects.length;
+ $("dashProgress").style.width=p+"%";$("dashProgressText").textContent=a.total?p+"% attendance": "Add your class totals to begin";$("attendancePill").textContent=a.total?a.attended+" / "+a.total+" classes":"No data yet";
+ const upcoming=[...data.tasks].filter(t=>t.status!=="done").sort((a,b)=>(a.due_date||"9999").localeCompare(b.due_date||"9999")).slice(0,4);
+ $("upcomingList").innerHTML=upcoming.length?upcoming.map(t=>`<div class="row"><div class="row-main"><strong>${esc(t.title)}</strong><small>${esc(t.subject_name||"General")} · ${t.due_date||"No due date"}</small></div><span class="pill amber">Pending</span></div>`).join(""):'<div class="empty">No upcoming assignments.</div>';
 }
-function recordClass(attended){
- let subject=document.getElementById('attSubject').value.trim()||'General class';
- attendance.total++;
- if(attended)attendance.attended++;
- attendance.records.unshift({subject,attended,date:new Date().toLocaleDateString()});
- save();refresh();
+function renderSubjects(){
+ $("subjectCount").textContent=data.subjects.length+" subjects";
+ $("subjectList").innerHTML=data.subjects.length?data.subjects.map(s=>`<div class="row"><div class="row-main"><strong>${esc(s.name)}</strong><small>${esc(s.code||"No code")} · Semester ${esc(s.semester||"—")} ${s.teacher?"· "+esc(s.teacher):""}</small></div><div class="row-actions"><button class="soft" onclick="editSubject('${s.id}')">Edit</button><button class="danger" onclick="deleteRow('subjects','${s.id}')">Delete</button></div></div>`).join(""):'<div class="empty">Add your first subject to get started.</div>';
 }
-
-  function setAttendanceTotals(){
-  const attendedInput = document.getElementById('initialAttended').value;
-  const missedInput = document.getElementById('initialMissed').value;
-
-  const attended = Number(attendedInput);
-  const missed = Number(missedInput);
-
-  if (
-    attendedInput === '' ||
-    missedInput === '' ||
-    !Number.isInteger(attended) ||
-    !Number.isInteger(missed) ||
-    attended < 0 ||
-    missed < 0
-  ) {
-    alert('Enter valid class totals.');
-    return;
-  }
-
-  attendance.attended = attended;
-  attendance.total = attended + missed;
-
-  save();
-  refresh();
-
-  alert('Attendance totals saved!');
+async function saveSubject(){
+ const id=$("subjectId").value,name=$("subjectName").value.trim();if(!name)return notify("Enter a subject name.");
+ const payload={name,code:$("subjectCode").value.trim()||null,semester:Number($("subjectSemester").value)||null,teacher:$("subjectTeacher").value.trim()||null};
+ try{if(id)await updateRow("subjects",id,payload);else await insertRow("subjects",payload);resetSubjectForm();notify("Subject saved.")}catch(e){notify(e.message)}
 }
-function addTask(){
- let name=document.getElementById('taskName').value.trim();
- if(!name)return alert('Please enter an assignment title.');
- tasks.push({name,subject:document.getElementById('taskSubject').value||'General',date:document.getElementById('taskDate').value,done:false});
- document.getElementById('taskName').value='';
- save();refresh();
+function editSubject(id){const s=data.subjects.find(x=>x.id===id);if(!s)return;$("subjectId").value=id;$("subjectName").value=s.name;$("subjectCode").value=s.code||"";$("subjectSemester").value=s.semester||"";$("subjectTeacher").value=s.teacher||"";$("subjectFormTitle").textContent="Edit subject";$("cancelSubject").classList.remove("hidden");showPage("subjects");window.scrollTo({top:0,behavior:"smooth"})}
+function resetSubjectForm(){["subjectId","subjectName","subjectCode","subjectSemester","subjectTeacher"].forEach(id=>$(id).value="");$("subjectFormTitle").textContent="Add a subject";$("cancelSubject").classList.add("hidden")}
+function fillSubjectOptions(){
+ ["attSubject","taskSubject","markSubject","noteSubject"].forEach(id=>{const el=$(id);if(!el)return;const old=el.value;el.innerHTML='<option value="">Choose subject</option>'+data.subjects.map(s=>`<option value="${esc(s.name)}">${esc(s.name)}</option>`).join("");if([...el.options].some(o=>o.value===old))el.value=old})
 }
-function toggleTask(i){tasks[i].done=!tasks[i].done;save();refresh()}
-function addMark(){
- let subject=document.getElementById('markSubject').value.trim();
- let obtained=Number(document.getElementById('markObtained').value);
- let maximum=Number(document.getElementById('markMaximum').value);
- if(!subject||maximum<=0||obtained<0||obtained>maximum)return alert('Please enter valid marks.');
- marks.push({subject,obtained,maximum});
- save();refresh();
+async function setAttendanceTotals(){
+ const attended=$("initialAttended").value,missed=$("initialMissed").value;
+ if(attended===""||missed===""||!Number.isInteger(+attended)||!Number.isInteger(+missed)||+attended<0||+missed<0)return notify("Enter valid whole-number class totals.");
+ if(data.attendance.some(r=>!r.is_baseline)&&!confirm("This updates only your starting totals. Individual class records will be kept. Continue?"))return;
+ try{
+  const existing=data.attendance.find(r=>r.is_baseline);
+  const payload={subject_name:"Starting totals",status:"attended",class_date:new Date().toISOString().slice(0,10),is_baseline:true,baseline_attended:+attended,baseline_missed:+missed};
+  const result=existing?await db.from(tables.attendance).update(payload).eq("id",existing.id):await db.from(tables.attendance).insert({...payload,user_id:currentUser.id});
+  if(result.error)throw result.error;
+  await loadAll();notify("Starting attendance totals saved.");
+ }catch(e){notify(e.message)}
 }
-function shareNote(){
- let recipient=document.getElementById('recipient').value.trim();
- let note=document.getElementById('noteName').value.trim();
- if(!recipient||!note)return alert('Enter both username and note name.');
- shares.unshift({recipient,note});
- save();refresh();
+async function recordClass(attended){
+ const subject=$("attSubjectCustom").value.trim()||$("attSubject").value;if(!subject)return notify("Choose or enter a subject.");
+ try{await insertRow("attendance",{subject_name:subject,status:attended?"attended":"missed",class_date:new Date().toISOString().slice(0,10),is_baseline:false});$("attSubjectCustom").value="";notify("Class recorded.")}catch(e){notify(e.message)}
 }
-function askAI(){
- let q=document.getElementById('question').value.trim();
- if(!q)return;
- let answer='I can help you plan your studies! Check your attendance and assignments in Metra. This is a sample response; live AI will be connected in a future version.';
- if(q.toLowerCase().includes('attendance'))answer='Your current demo attendance is '+percent()+'%. Keep recording every class to monitor your progress.';
- if(q.toLowerCase().includes('assignment'))answer='You have '+tasks.filter(t=>!t.done).length+' pending assignments in your tracker.';
- document.getElementById('chat').innerHTML='<b>You:</b> '+escapeHTML(q)+'<br><br><b>Metra AI:</b> '+answer;
- document.getElementById('question').value='';
+function renderAttendance(){
+ const a=attendanceTotals(),p=a.total?Math.round(a.attended/a.total*100):0;$("attendancePercent").textContent=p+"%";$("attendanceProgress").style.width=p+"%";$("attendanceDetails").textContent=`${a.attended} attended out of ${a.total} total classes`;$("attendedCount").textContent=a.attended;$("missedCount").textContent=a.missed;
+ const records=data.attendance.filter(r=>!r.is_baseline);$("recordCount").textContent=records.length+" class records";
+ $("attendanceRecords").innerHTML=records.length?records.map(r=>`<div class="row"><div class="row-main"><strong>${esc(r.subject_name)}</strong><small>${esc(r.class_date)}${r.is_baseline?" · Starting total":""}</small></div><span class="pill ${r.status==="attended"?"green":"rose"}">${r.status==="attended"?"Attended":"Missed"}</span><div class="row-actions"><button class="soft" onclick="editAttendance('${r.id}')">Edit</button><button class="danger" onclick="deleteRow('attendance','${r.id}')">Delete</button></div></div>`).join(""):'<div class="empty">Your class records will appear here.</div>';
 }
-function saveProfile(){
- profile={name:document.getElementById('profileName').value,degree:document.getElementById('degree').value,college:document.getElementById('college').value,semesters:document.getElementById('semesters').value,currentSemester:document.getElementById('currentSemester').value,subjects:document.getElementById('subjects').value};
- save();alert('Academic profile saved!');
- refresh();
+async function saveTask(){
+ const id=$("taskId").value,title=$("taskName").value.trim();if(!title)return notify("Enter an assignment title.");
+ const payload={title,subject_name:$("taskSubject").value||"General",due_date:$("taskDate").value||null,status:$("taskStatus").value};
+ try{if(id)await updateRow("tasks",id,payload);else await insertRow("tasks",payload);resetTaskForm();notify("Assignment saved.")}catch(e){notify(e.message)}
 }
-function percent(){return attendance.total?Math.round(attendance.attended/attendance.total*100):0}
-function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function refresh(){
- let p=percent();
- document.getElementById('dashAttendance').textContent=p+'%';
- document.getElementById('dashAssignments').textContent=tasks.length;
- document.getElementById('dashCompleted').textContent=tasks.filter(t=>t.done).length;
- document.getElementById('dashSubjects').textContent=profile.subjects?profile.subjects.split(',').filter(x=>x.trim()).length:5;
- document.getElementById('dashProgress').style.width=p+'%';
- document.getElementById('dashProgressText').textContent=p+'% attendance';
- document.getElementById('attendancePercent').textContent=p+'%';
- document.getElementById('attendanceProgress').style.width=p+'%';
- document.getElementById('attendanceDetails').textContent=attendance.attended+' attended out of '+attendance.total+' total classes';
- document.getElementById('attendanceRecords').innerHTML=attendance.records.length?attendance.records.map(r=>`<div class="row"><span>${escapeHTML(r.subject)}<br><small>${r.date}</small></span><span class="tag ${r.attended?'green':'orange'}">${r.attended?'Attended':'Missed'}</span></div>`).join(''):'<p class="muted">Your class records will appear here.</p>';
- document.getElementById('taskList').innerHTML=tasks.length?tasks.map((t,i)=>`<div class="row"><div><b>${escapeHTML(t.name)}</b><br><small>${escapeHTML(t.subject)} · ${t.date||'No due date'}</small></div><label style="width:auto;margin:0"><input type="checkbox" style="width:auto;margin:0" ${t.done?'checked':''} onchange="toggleTask(${i})"> ${t.done?'Done':'Pending'}</label></div>`).join(''):'<p class="muted">No assignments added yet.</p>';
- document.getElementById('markList').innerHTML=marks.length?marks.map(m=>`<div class="row"><span>${escapeHTML(m.subject)}</span><b>${m.obtained}/${m.maximum} (${Math.round(m.obtained/m.maximum*100)}%)</b></div>`).join(''):'<p class="muted">No marks recorded yet.</p>';
- document.getElementById('shareList').innerHTML=shares.length?shares.map(s=>`<div class="row"><span>${escapeHTML(s.note)}<br><small>To: ${escapeHTML(s.recipient)}</small></span><span class="tag">Demo</span></div>`).join(''):'<p class="muted">No sharing activity yet.</p>';
- if(profile.name)document.getElementById('profileName').value=profile.name;
- if(profile.degree)document.getElementById('degree').value=profile.degree;
- if(profile.college)document.getElementById('college').value=profile.college;
- if(profile.semesters)document.getElementById('semesters').value=profile.semesters;
- if(profile.currentSemester)document.getElementById('currentSemester').value=profile.currentSemester;
- if(profile.subjects)document.getElementById('subjects').value=profile.subjects;
+function renderTasks(){
+ $("taskCount").textContent=data.tasks.length+" items";
+ $("taskList").innerHTML=data.tasks.length?data.tasks.map(t=>`<div class="row"><div class="row-main"><strong>${esc(t.title)}</strong><small>${esc(t.subject_name||"General")} · ${t.due_date||"No due date"}</small></div><span class="pill ${t.status==="done"?"green":t.status==="in_progress"?"blue":"amber"}">${t.status==="done"?"Submitted":t.status==="in_progress"?"In progress":"Pending"}</span><div class="row-actions"><button class="soft" onclick="editTask('${t.id}')">Edit</button><button class="danger" onclick="deleteRow('tasks','${t.id}')">Delete</button></div></div>`).join(""):'<div class="empty">No assignments added yet.</div>';
 }
-</script>
-<script>
-window.metraSupabase = supabase.createClient(
-  "https://zaqmxdkzstcvalubuylh.supabase.co",
-  "sb_publishable_BxyQmtiqUFtGYDSiQgBDzw_xZJFqVCl"
-);
+function editTask(id){const t=data.tasks.find(x=>x.id===id);if(!t)return;$("taskId").value=id;$("taskName").value=t.title;$("taskSubject").value=t.subject_name||"";$("taskDate").value=t.due_date||"";$("taskStatus").value=t.status;$("taskFormTitle").textContent="Edit assignment";$("cancelTask").classList.remove("hidden");showPage("assignments");window.scrollTo({top:0,behavior:"smooth"})}
+function resetTaskForm(){["taskId","taskName","taskDate"].forEach(id=>$(id).value="");$("taskSubject").value="";$("taskStatus").value="pending";$("taskFormTitle").textContent="Add an assignment";$("cancelTask").classList.add("hidden")}
+async function saveMark(){
+ const id=$("markId").value,subject=$("markSubject").value,exam=$("markExam").value.trim()||"Assessment",obtained=Number($("markObtained").value),maximum=Number($("markMaximum").value);
+ if(!subject||$("markObtained").value===""||$("markMaximum").value===""||maximum<=0||obtained<0||obtained>maximum)return notify("Enter valid subject and marks.");
+ const payload={subject_name:subject,assessment_name:exam,obtained,maximum};
+ try{if(id)await updateRow("marks",id,payload);else await insertRow("marks",payload);resetMarkForm();notify("Marks saved.")}catch(e){notify(e.message)}
+}
+function renderMarks(){$("markCount").textContent=data.marks.length+" records";$("markList").innerHTML=data.marks.length?data.marks.map(m=>`<div class="row"><div class="row-main"><strong>${esc(m.subject_name)} · ${esc(m.assessment_name)}</strong><small>${Number(m.obtained)}/${Number(m.maximum)} marks</small></div><span class="pill blue">${Math.round(m.obtained/m.maximum*100)}%</span><div class="row-actions"><button class="soft" onclick="editMark('${m.id}')">Edit</button><button class="danger" onclick="deleteRow('marks','${m.id}')">Delete</button></div></div>`).join(""):'<div class="empty">No marks recorded yet.</div>'}
+function editMark(id){const m=data.marks.find(x=>x.id===id);if(!m)return;$("markId").value=id;$("markSubject").value=m.subject_name;$("markExam").value=m.assessment_name;$("markObtained").value=m.obtained;$("markMaximum").value=m.maximum;$("markFormTitle").textContent="Edit marks";$("cancelMark").classList.remove("hidden");showPage("marks");window.scrollTo({top:0,behavior:"smooth"})}
+function resetMarkForm(){["markId","markExam","markObtained","markMaximum"].forEach(id=>$(id).value="");$("markSubject").value="";$("markFormTitle").textContent="Add marks";$("cancelMark").classList.add("hidden")}
+async function saveNote(){
+ const id=$("noteId").value,title=$("noteTitle").value.trim();if(!title)return notify("Enter a note title.");
+ const payload={title,subject_name:$("noteSubject").value||"General",file_url:$("noteUrl").value.trim()||null,description:$("noteDescription").value.trim()||null};
+ try{if(id)await updateRow("notes",id,payload);else await insertRow("notes",payload);resetNoteForm();notify("Note saved.")}catch(e){notify(e.message)}
+}
+function renderNotes(){$("noteCount").textContent=data.notes.length+" notes";$("noteList").innerHTML=data.notes.length?data.notes.map(n=>`<div class="row"><div class="row-main"><strong>${esc(n.title)}</strong><small>${esc(n.subject_name||"General")} · ${esc(n.description||"No description")}</small>${n.file_url?`<br><a href="${esc(n.file_url)}" target="_blank" rel="noopener">Open linked file ↗</a>`:""}</div><div class="row-actions"><button class="soft" onclick="editNote('${n.id}')">Edit</button><button class="danger" onclick="deleteRow('notes','${n.id}')">Delete</button></div></div>`).join(""):'<div class="empty">No notes added yet.</div>'}
+function editNote(id){const n=data.notes.find(x=>x.id===id);if(!n)return;$("noteId").value=id;$("noteTitle").value=n.title;$("noteSubject").value=n.subject_name||"";$("noteUrl").value=n.file_url||"";$("noteDescription").value=n.description||"";$("noteFormTitle").textContent="Edit note";$("cancelNote").classList.remove("hidden");showPage("notes");window.scrollTo({top:0,behavior:"smooth"})}
+function resetNoteForm(){["noteId","noteTitle","noteUrl","noteDescription"].forEach(id=>$(id).value="");$("noteSubject").value="";$("noteFormTitle").textContent="Add a note or file reference";$("cancelNote").classList.add("hidden")}
+let shares=[];
+function shareNote(){const recipient=$("recipient").value.trim(),note=$("shareNoteTitle").value.trim();if(!recipient||!note)return notify("Enter recipient and note title.");shares.unshift({recipient,note,date:new Date().toLocaleDateString()});renderShares();$("recipient").value="";$("shareNoteTitle").value="";notify("Share activity recorded (demo only).")}
+function renderShares(){$("shareList").innerHTML=shares.length?shares.map(s=>`<div class="row"><div class="row-main"><strong>${esc(s.note)}</strong><small>To: ${esc(s.recipient)} · ${esc(s.date)}</small></div><span class="pill amber">Local demo</span><div class="row-actions"><button class="danger" onclick="if(confirm('Delete this activity?')){shares.splice(${shares.indexOf(s)},1);renderShares()}">Delete</button></div></div>`).join(""):'<div class="empty">No sharing activity yet.</div>'}
+function fillProfile(){const p=data.profile||{};["profileName","degree","college","semesters","currentSemester"].forEach((id,i)=>$(id).value=p[["student_name","degree","college","semesters","current_semester"][i]]??"")}
+async function saveProfile(){const payload={student_name:$("profileName").value.trim(),degree:$("degree").value.trim(),college:$("college").value.trim(),semesters:Number($("semesters").value)||null,current_semester:Number($("currentSemester").value)||null};try{const {error}=await db.from(tables.profile).upsert({...payload,user_id:currentUser.id},{onConflict:"user_id"});if(error)throw error;await loadAll();notify("Academic profile saved.")}catch(e){notify(e.message)}}
+async function editAttendance(id){const r=data.attendance.find(x=>x.id===id);if(!r)return;const subject=prompt("Correct the subject name:",r.subject_name);if(subject===null)return;const status=prompt('Enter "attended" or "missed":',r.status);if(status===null)return;const clean=status.trim().toLowerCase();if(!["attended","missed"].includes(clean))return notify('Status must be "attended" or "missed".');try{await updateRow("attendance",id,{subject_name:subject.trim()||"General class",status:clean});notify("Attendance record updated.")}catch(e){notify(e.message)}}
+function askAI(){const q=$("question").value.trim();if(!q)return;const a=attendanceTotals();let answer="I can help you review the information saved in Metra. Try asking about attendance or pending assignments.";if(q.toLowerCase().includes("attendance"))answer=`Your recorded attendance is ${a.total?Math.round(a.attended/a.total*100):0}% (${a.attended} attended out of ${a.total} classes).`;else if(q.toLowerCase().includes("assignment"))answer=`You have ${data.tasks.filter(t=>t.status!=="done").length} assignments still pending or in progress.`;else if(q.toLowerCase().includes("subject"))answer=`You have added ${data.subjects.length} subjects.`;$("chat").innerHTML=`<strong>You:</strong> ${esc(q)}<br><br><strong>Metra AI preview:</strong> ${esc(answer)}`;$("question").value=""}
+async function deleteAccount(){
+ if(!currentUser)return notify("Please log in again.");
+ if(!confirm("Permanently delete your Metra account and all associated academic records? This cannot be undone."))return;
+ const typed=prompt("Type DELETE to confirm account deletion:");if(typed!=="DELETE")return notify("Account deletion cancelled.");
+ const u=prompt("Confirm your Metra username:");if(!u)return;
+ const p=prompt("Enter your current password to verify account ownership:");if(!p)return;
+ try{
+  const {data:sessionData}=await db.auth.getSession();
+  const accessToken=sessionData?.session?.access_token;
+  if(!accessToken)throw new Error("Your session expired. Please log in again.");
+  const {data:r,error}=await db.functions.invoke("quick-api",{body:{action:"delete_account",username:u.trim(),password:p},headers:{Authorization:`Bearer ${accessToken}`}});
+  if(error||r?.error)throw new Error(r?.error||"Account deletion failed.");
+  await db.auth.signOut();currentUser=null;$("app").style.display="none";$("auth").style.display="grid";showAuth("login");notify("Your Metra account has been deleted.");
+ }catch(e){notify(e.message||"Could not delete account. Please try again.")}
+}
+function closeModal(){$("editModal").classList.remove("open")}
+function saveModalEdit(){closeModal()}
 restoreSession();
 </script>
 </body>
