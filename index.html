@@ -128,6 +128,15 @@ textarea{min-height:90px;resize:vertical}
    <div class="card">
     <h3>Attendance manager</h3>
     <p class="muted">Add your attended and missed classes.</p>
+     
+<label>Classes attended so far</label>
+<input id="initialAttended" type="number" min="0" placeholder="e.g. 35">
+
+<label>Classes missed so far</label>
+<input id="initialMissed" type="number" min="0" placeholder="e.g. 5">
+
+<button class="secondary" onclick="setAttendanceTotals()">Save totals</button>
+
     <label>Subject</label><input id="attSubject" placeholder="e.g. Applied Chemistry">
     <div class="actions">
      <button onclick="recordClass(true)">✓ Attended</button>
@@ -371,6 +380,34 @@ function recordClass(attended){
  if(attended)attendance.attended++;
  attendance.records.unshift({subject,attended,date:new Date().toLocaleDateString()});
  save();refresh();
+}
+
+  function setAttendanceTotals(){
+  const attendedInput = document.getElementById('initialAttended').value;
+  const missedInput = document.getElementById('initialMissed').value;
+
+  const attended = Number(attendedInput);
+  const missed = Number(missedInput);
+
+  if (
+    attendedInput === '' ||
+    missedInput === '' ||
+    !Number.isInteger(attended) ||
+    !Number.isInteger(missed) ||
+    attended < 0 ||
+    missed < 0
+  ) {
+    alert('Enter valid class totals.');
+    return;
+  }
+
+  attendance.attended = attended;
+  attendance.total = attended + missed;
+
+  save();
+  refresh();
+
+  alert('Attendance totals saved!');
 }
 function addTask(){
  let name=document.getElementById('taskName').value.trim();
