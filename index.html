@@ -49,6 +49,7 @@ textarea{min-height:90px;resize:vertical}.page-intro{display:flex;justify-conten
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col{grid-template-columns:1fr}}
 @media(max-width:760px){.sidebar{position:sticky;top:0;width:100%;height:auto;padding:10px 12px;display:block;overflow-x:auto;white-space:nowrap}.sidebar .brand{display:inline-block;padding:5px 12px 8px;margin-right:8px}.nav-label,.sidebar-bottom,.user-mini{display:none}.nav{display:inline-flex;padding:9px 11px;margin:0 2px;font-size:13px}.nav .ico{width:auto}.main{margin:0;padding:20px 14px}.topbar{margin-bottom:20px}.topbar .tagline{display:none}.page-intro{align-items:flex-start;flex-direction:column}.grid{gap:9px}.card{padding:16px;border-radius:15px}}
 @media(max-width:430px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{font-size:24px}.stat-label{font-size:11px}.row{align-items:flex-start}.row-actions{flex-wrap:wrap}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}h1{font-size:26px}}
+.attachment-row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px}.attachment-row a{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -138,7 +139,7 @@ textarea{min-height:90px;resize:vertical}.page-intro{display:flex;justify-conten
 
   <section class="page" id="notes">
    <div class="page-intro"><div><h2>My notes</h2><p>Keep track of your study materials by subject and semester.</p></div></div>
-   <div class="card"><h3 id="noteFormTitle">Add a note or file reference</h3><input id="noteId" type="hidden"><div class="form-grid"><div><label>Title</label><input id="noteTitle" placeholder="e.g. Unit 2 Chemistry Notes"></div><div><label>Subject</label><select id="noteSubject"><option value="">Choose subject</option></select></div><div class="full"><label>Upload study file (PDF, Word, PowerPoint or TXT · up to 25 MB)</label><input id="noteFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/plain"><small id="noteFileStatus">Files are stored privately in your Metra account.</small></div><div class="full"><label>External file link (optional)</label><input id="noteUrl" type="url" placeholder="Optional link outside Metra"></div><div class="full"><label>Description (optional)</label><textarea id="noteDescription" placeholder="What does this note contain?"></textarea></div></div><div class="toolbar"><button onclick="saveNote()">Save note</button><button class="soft hidden" id="cancelNote" onclick="resetNoteForm()">Cancel edit</button></div><p class="muted" style="font-size:12px;margin:12px 0 0">Your uploaded files are private to your account. Each file can be up to 25 MB. EXE and video files are not accepted.</p></div>
+   <div class="card"><h3 id="noteFormTitle">Add a note or file reference</h3><input id="noteId" type="hidden"><div class="form-grid"><div><label>Title</label><input id="noteTitle" placeholder="e.g. Unit 2 Chemistry Notes"></div><div><label>Subject</label><select id="noteSubject"><option value="">Choose subject</option></select></div><div class="full"><label>Attach files (PDF, Word, PowerPoint or TXT · up to 25 MB each)</label><input id="noteFile" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation,text/plain"><small id="noteFileStatus">Files are stored privately in your Metra account.</small></div><div class="full"><label>External file link (optional)</label><input id="noteUrl" type="url" placeholder="Optional link outside Metra"></div><div class="full"><label>Description (optional)</label><textarea id="noteDescription" placeholder="What does this note contain?"></textarea></div></div><div class="toolbar"><button onclick="saveNote()">Save note</button><button class="soft hidden" id="cancelNote" onclick="resetNoteForm()">Cancel edit</button></div><p class="muted" style="font-size:12px;margin:12px 0 0">Your uploaded files are private to your account. Each file can be up to 25 MB. EXE and video files are not accepted.</p></div>
    <div class="card"><div class="card-head"><h3>Your notes</h3><span class="pill" id="noteCount">0 notes</span></div><div id="noteList"></div></div>
   </section>
 
@@ -222,7 +223,7 @@ async function loadAll(){
 }
 async function insertRow(key,payload){const {error}=await db.from(tables[key]).insert({...payload,user_id:currentUser.id});if(error)throw error;await loadAll()}
 async function updateRow(key,id,payload){const {error}=await db.from(tables[key]).update(payload).eq("id",id);if(error)throw error;await loadAll()}
-async function deleteRow(key,id){if(!confirm("Delete this item? This cannot be undone."))return;try{if(key==="notes"){const note=data.notes.find(n=>n.id===id);if(note?.file_url&&!/^https?:\/\//i.test(note.file_url)){const {data:sessionData}=await db.auth.getSession();const token=sessionData?.session?.access_token;const {data:r,error:e}=await db.functions.invoke("quick-api",{body:{action:"file_delete",key:note.file_url},headers:{Authorization:`Bearer ${token}`}});if(e||r?.error)throw new Error(r?.error||"Could not delete the stored file.")}}const {error}=await db.from(tables[key]).delete().eq("id",id);if(error)throw error;await loadAll();notify("Item deleted.")}catch(e){notify(e.message||"Could not delete item.")}}
+async function deleteRow(key,id){if(!confirm("Delete this item? This cannot be undone."))return;try{if(key==="notes"){const note=data.notes.find(n=>n.id===id);const atts=parseNoteAttachments(note?.file_url);const {data:sessionData}=await db.auth.getSession();const token=sessionData?.session?.access_token;for(const a of atts){if(a.key){const {data:r,error:e}=await db.functions.invoke("quick-api",{body:{action:"file_delete",key:a.key},headers:{Authorization:`Bearer ${token}`}});if(e||r?.error)throw new Error(r?.error||"Could not delete a stored attachment.")}}}const {error}=await db.from(tables[key]).delete().eq("id",id);if(error)throw error;await loadAll();notify("Item deleted.")}catch(e){notify(e.message||"Could not delete item.")}}
 function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("active",n.dataset.page===id));$("pageTitle").textContent=id==="profile"?"Academic profile":id==="settings"?"Account settings":id.charAt(0).toUpperCase()+id.slice(1);if(id==="attendance"||id==="assignments"||id==="marks"||id==="notes")fillSubjectOptions()}
 function percent(){const total=data.attendance.length?data.attendance.filter(r=>r.status==="attended").length:0;return data.attendance.length?Math.round(total/data.attendance.length*100):0}
 function attendanceTotals(){const base=data.attendance.find(r=>r.is_baseline)||{};const attended=Number(base.baseline_attended||0)+data.attendance.filter(r=>!r.is_baseline&&r.status==="attended").length,missed=Number(base.baseline_missed||0)+data.attendance.filter(r=>!r.is_baseline&&r.status==="missed").length;return{attended,missed,total:attended+missed}}
@@ -289,33 +290,45 @@ async function saveMark(){
 function renderMarks(){$("markCount").textContent=data.marks.length+" records";$("markList").innerHTML=data.marks.length?data.marks.map(m=>`<div class="row"><div class="row-main"><strong>${esc(m.subject_name)} · ${esc(m.assessment_name)}</strong><small>${Number(m.obtained)}/${Number(m.maximum)} marks</small></div><span class="pill blue">${Math.round(m.obtained/m.maximum*100)}%</span><div class="row-actions"><button class="soft" onclick="editMark('${m.id}')">Edit</button><button class="danger" onclick="deleteRow('marks','${m.id}')">Delete</button></div></div>`).join(""):'<div class="empty">No marks recorded yet.</div>'}
 function editMark(id){const m=data.marks.find(x=>x.id===id);if(!m)return;$("markId").value=id;$("markSubject").value=m.subject_name;$("markExam").value=m.assessment_name;$("markObtained").value=m.obtained;$("markMaximum").value=m.maximum;$("markFormTitle").textContent="Edit marks";$("cancelMark").classList.remove("hidden");showPage("marks");window.scrollTo({top:0,behavior:"smooth"})}
 function resetMarkForm(){["markId","markExam","markObtained","markMaximum"].forEach(id=>$(id).value="");$("markSubject").value="";$("markFormTitle").textContent="Add marks";$("cancelMark").classList.add("hidden")}
+function parseNoteAttachments(raw){
+ if(!raw)return [];
+ try{const parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed.filter(x=>x&&(x.key||x.url));}catch{}
+ return /^https?:\/\//i.test(raw)?[{url:raw,name:raw.split("/").pop()||"External file"}]:[{key:raw,name:raw.split("/").pop()||"Stored file"}];
+}
 async function saveNote(){
  const id=$("noteId").value,title=$("noteTitle").value.trim();if(!title)return notify("Enter a note title.");
- const file=$("noteFile").files[0];
+ const files=Array.from($("noteFile").files||[]);
  try{
-  let storedKey=null;
-  if(file){
-   const {data:sessionData}=await db.auth.getSession();const token=sessionData?.session?.access_token;if(!token)throw new Error("Your session expired. Please log in again.");
-   $("noteFileStatus").textContent="Preparing secure upload…";
+  const existing=data.notes.find(n=>n.id===id);let attachments=parseNoteAttachments(existing?.file_url);
+  const {data:sessionData}=await db.auth.getSession();const token=sessionData?.session?.access_token;if(files.length&&!token)throw new Error("Your session expired. Please log in again.");
+  for(let i=0;i<files.length;i++){
+   const file=files[i];$("noteFileStatus").textContent=`Uploading ${i+1} of ${files.length}: ${file.name}`;
    const {data:signData,error:signError}=await db.functions.invoke("quick-api",{body:{action:"file_upload_url",fileName:file.name,contentType:file.type,size:file.size},headers:{Authorization:`Bearer ${token}`}});
    if(signError||signData?.error)throw new Error(signData?.error||signError?.message||"Could not prepare file upload.");
-   $("noteFileStatus").textContent="Uploading file…";
    const upload=await fetch(signData.uploadUrl,{method:"PUT",headers:{"Content-Type":file.type},body:file});
-   if(!upload.ok)throw new Error("File upload failed. Check the Filebase bucket CORS settings and try again.");
-   storedKey=signData.key;
+   if(!upload.ok)throw new Error(`Upload failed for ${file.name}. Check Filebase CORS settings.`);
+   attachments.push({key:signData.key,name:file.name,type:file.type,size:file.size});
   }
-  const previous=data.notes.find(n=>n.id===id)?.file_url||null;
-  const payload={title,subject_name:$("noteSubject").value||"General",file_url:storedKey||$("noteUrl").value.trim()||previous||null,description:$("noteDescription").value.trim()||null};
+  const external=$("noteUrl").value.trim();
+  if(external&&!attachments.some(a=>a.url===external))attachments.push({url:external,name:external.split("/").pop()||"External link"});
+  const payload={title,subject_name:$("noteSubject").value||"General",file_url:attachments.length?JSON.stringify(attachments):null,description:$("noteDescription").value.trim()||null};
   if(id)await updateRow("notes",id,payload);else await insertRow("notes",payload);
-  if(previous&&previous!==payload.file_url&&!/^https?:\/\//i.test(previous)){const {data:sessionData}=await db.auth.getSession();const token=sessionData?.session?.access_token;await db.functions.invoke("quick-api",{body:{action:"file_delete",key:previous},headers:{Authorization:`Bearer ${token}`}})}
-  resetNoteForm();notify("Note saved.");
+  resetNoteForm();notify("Note and attachments saved.");
  }catch(e){$("noteFileStatus").textContent=e.message;notify(e.message)}
 }
-async function openNoteFile(id){const n=data.notes.find(x=>x.id===id);if(!n?.file_url)return; if(/^https?:\/\//i.test(n.file_url)){window.open(n.file_url,"_blank","noopener");return}
- try{const {data:sessionData}=await db.auth.getSession();const token=sessionData?.session?.access_token;if(!token)throw new Error("Please log in again.");const {data:r,error}=await db.functions.invoke("quick-api",{body:{action:"file_download_url",key:n.file_url},headers:{Authorization:`Bearer ${token}`}});if(error||r?.error)throw new Error(r?.error||"Could not open file.");window.open(r.downloadUrl,"_blank","noopener")}catch(e){notify(e.message)}
+async function openNoteFile(noteId,index){
+ const n=data.notes.find(x=>x.id===noteId);const a=parseNoteAttachments(n?.file_url)[index];if(!a)return;
+ if(a.url){window.open(a.url,"_blank","noopener");return}
+ try{const {data:sessionData}=await db.auth.getSession();const token=sessionData?.session?.access_token;if(!token)throw new Error("Please log in again.");const {data:r,error}=await db.functions.invoke("quick-api",{body:{action:"file_download_url",key:a.key},headers:{Authorization:`Bearer ${token}`}});if(error||r?.error)throw new Error(r?.error||"Could not open file.");window.open(r.downloadUrl,"_blank","noopener")}catch(e){notify(e.message)}
 }
-function renderNotes(){$("noteCount").textContent=data.notes.length+" notes";$("noteList").innerHTML=data.notes.length?data.notes.map(n=>`<div class="row"><div class="row-main"><strong>${esc(n.title)}</strong><small>${esc(n.subject_name||"General")} · ${esc(n.description||"No description")}</small>${n.file_url?`<br><a href="#" onclick="openNoteFile('${n.id}');return false">Open stored file ↗</a>`:""}</div><div class="row-actions"><button class="soft" onclick="editNote('${n.id}')">Edit</button><button class="danger" onclick="deleteRow('notes','${n.id}')">Delete</button></div></div>`).join(""):'<div class="empty">No notes added yet.</div>'}
-function editNote(id){const n=data.notes.find(x=>x.id===id);if(!n)return;$("noteId").value=id;$("noteTitle").value=n.title;$("noteSubject").value=n.subject_name||"";$("noteUrl").value=n.file_url&&/^https?:\/\//i.test(n.file_url)?n.file_url:"";$("noteDescription").value=n.description||"";$("noteFormTitle").textContent="Edit note";$("cancelNote").classList.remove("hidden");showPage("notes");window.scrollTo({top:0,behavior:"smooth"})}
+async function removeNoteAttachment(noteId,index){
+ const n=data.notes.find(x=>x.id===noteId);if(!n)return;const atts=parseNoteAttachments(n.file_url);const a=atts[index];if(!a||!confirm(`Remove ${a.name||"this attachment"}?`))return;
+ try{if(a.key){const {data:sessionData}=await db.auth.getSession();const token=sessionData?.session?.access_token;const {data:r,error}=await db.functions.invoke("quick-api",{body:{action:"file_delete",key:a.key},headers:{Authorization:`Bearer ${token}`}});if(error||r?.error)throw new Error(r?.error||"Could not remove the stored file.")}
+  atts.splice(index,1);const {error}=await db.from(tables.notes).update({file_url:atts.length?JSON.stringify(atts):null}).eq("id",noteId);if(error)throw error;await loadAll();notify("Attachment removed.")
+ }catch(e){notify(e.message)}
+}
+function renderNotes(){$("noteCount").textContent=data.notes.length+" notes";$("noteList").innerHTML=data.notes.length?data.notes.map(n=>{const atts=parseNoteAttachments(n.file_url);return `<div class="row"><div class="row-main"><strong>${esc(n.title)}</strong><small>${esc(n.subject_name||"General")} · ${esc(n.description||"No description")}</small>${atts.length?`<div style="margin-top:9px;display:grid;gap:7px">${atts.map((a,i)=>`<div class="attachment-row"><span>📎 ${esc(a.name||"Attachment")}</span><span><a href="#" onclick="openNoteFile('${n.id}',${i});return false">Open ↗</a> · <a href="#" onclick="removeNoteAttachment('${n.id}',${i});return false">Remove</a></span></div>`).join("")}</div>`:""}</div><div class="row-actions"><button class="soft" onclick="editNote('${n.id}')">Edit</button><button class="danger" onclick="deleteRow('notes','${n.id}')">Delete</button></div></div>`}).join(""):'<div class="empty">No notes added yet.</div>'}
+function editNote(id){const n=data.notes.find(x=>x.id===id);if(!n)return;const atts=parseNoteAttachments(n.file_url);$("noteId").value=id;$("noteTitle").value=n.title;$("noteSubject").value=n.subject_name||"";$("noteUrl").value=atts.find(a=>a.url)?.url||"";$("noteDescription").value=n.description||"";$("noteFile").value="";$("noteFormTitle").textContent="Edit note · existing attachments stay saved";$("noteFileStatus").textContent=atts.length?`${atts.length} attachment(s) already saved. Add more files below.`:"Files are stored privately in your Metra account.";$("cancelNote").classList.remove("hidden");showPage("notes");window.scrollTo({top:0,behavior:"smooth"})}
 function resetNoteForm(){["noteId","noteTitle","noteUrl","noteDescription"].forEach(id=>$(id).value="");$("noteSubject").value="";$("noteFile").value="";$("noteFileStatus").textContent="Files are stored privately in your Metra account.";$("noteFormTitle").textContent="Add a note or file reference";$("cancelNote").classList.add("hidden")}
 let shares=[];
 function shareNote(){const recipient=$("recipient").value.trim(),note=$("shareNoteTitle").value.trim();if(!recipient||!note)return notify("Enter recipient and note title.");shares.unshift({recipient,note,date:new Date().toLocaleDateString()});renderShares();$("recipient").value="";$("shareNoteTitle").value="";notify("Share activity recorded (demo only).")}
